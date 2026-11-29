@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1d1d1d">
+<meta name="description" content="Console d’administration EtaChop">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="apple-touch-icon" href="admin-icon.svg">
 <title>EtaChop — Espace Administrateur</title>
 <link rel="icon" type="image/png" href="arrière plan bleu.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,6 +111,22 @@
   .site-logo-text img{ height:40px; display:block; }
   @media(min-width:768px){ .site-logo-text img{ height:50px; } }
 </style>
+
+<style>
+.admin-nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 18px;position:sticky;top:0;background:#F7F5F3;z-index:20}
+.admin-nav button{white-space:nowrap;border:1px solid #e8e3df;background:#fff;color:#292524;padding:10px 14px;border-radius:12px;font:600 12px Poppins;cursor:pointer}
+.admin-nav button.active{background:#1d1d1d;color:#fff;border-color:#1d1d1d}
+.legacy-admin-content{display:none}.admin-page{display:none}.admin-page.active{display:block}
+.admin-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 22px}
+.admin-kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.admin-kpi b{display:block;font:800 1.45rem Montserrat;color:#E63946;overflow-wrap:anywhere}.admin-kpi span{font-size:11px;color:#777}
+.admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.admin-toolbar input,.admin-toolbar select{padding:11px 12px;border:1px solid #e5dfda;border-radius:10px;background:#fff;min-width:150px;flex:1;font:13px Poppins}
+.admin-table{width:100%;min-width:680px;border-collapse:collapse;font-size:12px}.admin-table th,.admin-table td{padding:12px 10px;border-bottom:1px solid #eee;text-align:left;vertical-align:middle}.admin-table th{font-size:10px;color:#777;text-transform:uppercase;background:#faf9f7}
+.admin-action{border:0;border-radius:9px;padding:8px 10px;background:#1d1d1d;color:white;font-size:11px;cursor:pointer;margin:2px}.admin-action.light{background:#f1eeeb;color:#292524}.admin-action.warn{background:#fff0ef;color:#b4222d}
+.admin-pill{padding:4px 8px;border-radius:99px;background:#f1eeeb;font-size:10px;font-weight:700}.admin-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.admin-detail .stat-card{min-width:0}
+@media(max-width:650px){.admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-kpi{padding:13px}.admin-kpi b{font-size:1.15rem}.admin-detail{grid-template-columns:1fr}.admin-nav{margin:0 -4px}}
+</style>
+
 </head>
 <body>
 
@@ -141,6 +161,30 @@
   </header>
 
   <div class="wrap">
+      <nav class="admin-nav" aria-label="Navigation administrateur">
+        <button class="active" data-page="overview" onclick="showAdminPage('overview',this)">📊 Vue générale</button>
+        <button data-page="stores" onclick="showAdminPage('stores',this)">🏪 Boutiques</button>
+        <button data-page="orders" onclick="showAdminPage('orders',this)">🧾 Ventes & commandes</button>
+        <button data-page="users" onclick="showAdminPage('users',this)">👥 Utilisateurs</button>
+        <button data-page="catalog" onclick="showAdminPage('catalog',this)">📦 Produits</button>
+        <button data-page="finance" onclick="showAdminPage('finance',this)">💳 Finances</button>
+        <button data-page="growth" onclick="showAdminPage('growth',this)">📣 Boosts</button>
+        <button data-page="legacy" onclick="showAdminPage('legacy',this)">⚙️ Catalogue du site</button>
+      </nav>
+      <section id="page-overview" class="admin-page active">
+        <div class="welcome"><h2>Centre de pilotage 👋</h2><p>Vue globale de l’activité de toute la plateforme EtaChop.</p></div>
+        <div class="admin-kpis" id="superKpis"><div class="admin-kpi"><b>—</b><span>Boutiques</span></div><div class="admin-kpi"><b>—</b><span>Commandes</span></div><div class="admin-kpi"><b>—</b><span>Chiffre d’affaires enregistré (FCFA)</span></div><div class="admin-kpi"><b>—</b><span>Utilisateurs</span></div><div class="admin-kpi"><b>—</b><span>Produits actifs</span></div><div class="admin-kpi"><b>—</b><span>Visites de boutiques</span></div><div class="admin-kpi"><b>—</b><span>Boutiques créées (7 jours)</span></div><div class="admin-kpi"><b>—</b><span>Commandes confirmées ou livrées</span></div></div>
+        <div class="panel"><div class="panel-head"><h3>Dernières boutiques créées</h3><button class="btn btn-dark" onclick="loadSuperOverview()">Actualiser</button></div><div class="table-scroll"><table class="admin-table"><thead><tr><th>Boutique</th><th>Adresse</th><th>Pays / devise</th><th>Création</th><th>État</th></tr></thead><tbody id="recentStoresBody"><tr><td colspan="5" class="loading">Chargement…</td></tr></tbody></table></div></div>
+      </section>
+      <section id="page-stores" class="admin-page"><div class="welcome"><h2>Toutes les boutiques</h2><p>Consulte les vendeurs, les performances, les produits et l’état de chaque boutique.</p></div><div class="admin-toolbar"><input id="storesSearch" placeholder="Rechercher une boutique, un vendeur…" oninput="filterAdminTable('storesSearch','storesAdminBody')"><select id="storesFilter" onchange="renderAdminStores()"><option value="all">Tous les états</option><option value="published">En ligne</option><option value="hidden">Non publiées</option></select><button class="admin-action" onclick="loadAdminStores()">Actualiser</button></div><div class="panel"><div class="table-scroll"><table class="admin-table"><thead><tr><th>Boutique / vendeur</th><th>Pays / devise</th><th>Produits</th><th>Commandes</th><th>Ventes (FCFA stockés)</th><th>Statut</th><th>Action</th></tr></thead><tbody id="storesAdminBody"><tr><td colspan="7" class="loading">Ouvre cette rubrique pour charger les boutiques.</td></tr></tbody></table></div></div><div id="storeDetailPanel" style="margin-top:18px"></div></section>
+      <section id="page-orders" class="admin-page"><div class="welcome"><h2>Ventes et commandes</h2><p>Historique des commandes de toutes les boutiques, avec paiement et coordonnées de commande.</p></div><div class="admin-toolbar"><input id="ordersSearch" placeholder="Client, téléphone, boutique, référence…" oninput="filterAdminTable('ordersSearch','ordersAdminBody')"><select id="ordersStatus" onchange="renderAdminOrders()"><option value="all">Tous les statuts</option><option>pending</option><option>confirmed</option><option>preparing</option><option>shipped</option><option>delivered</option><option>cancelled</option></select><button class="admin-action" onclick="loadAdminOrders()">Actualiser</button></div><div class="panel"><div class="table-scroll"><table class="admin-table"><thead><tr><th>Date</th><th>Boutique</th><th>Client</th><th>Produit</th><th>Montant enregistré</th><th>Statut</th><th>Paiement</th></tr></thead><tbody id="ordersAdminBody"><tr><td colspan="7" class="loading">Ouvre cette rubrique pour charger les commandes.</td></tr></tbody></table></div></div></section>
+      <section id="page-users" class="admin-page"><div class="welcome"><h2>Utilisateurs</h2><p>Comptes vendeurs et clients enregistrés sur EtaChop.</p></div><div class="admin-toolbar"><input id="usersSearch" placeholder="E-mail, téléphone ou rôle…" oninput="filterAdminTable('usersSearch','usersAdminBody')"><button class="admin-action" onclick="loadAdminUsers()">Actualiser</button></div><div class="panel"><div class="table-scroll"><table class="admin-table"><thead><tr><th>Compte</th><th>Rôle détecté</th><th>Boutiques</th><th>Commandes client</th><th>Inscription</th><th>Dernière connexion</th></tr></thead><tbody id="usersAdminBody"><tr><td colspan="6" class="loading">Ouvre cette rubrique pour charger les utilisateurs.</td></tr></tbody></table></div></div></section>
+      <section id="page-catalog" class="admin-page"><div class="welcome"><h2>Produits des vendeurs</h2><p>Catalogue global de tous les vendeurs, produits physiques et numériques.</p></div><div class="admin-toolbar"><input id="productsSearch" placeholder="Nom du produit ou boutique…" oninput="filterAdminTable('productsSearch','allProductsBody')"><select id="productsFilter" onchange="renderAdminProducts()"><option value="all">Tous</option><option value="active">Actifs</option><option value="inactive">Désactivés</option></select><button class="admin-action" onclick="loadAdminProducts()">Actualiser</button></div><div class="panel"><div class="table-scroll"><table class="admin-table"><thead><tr><th>Produit</th><th>Boutique</th><th>Type</th><th>Prix enregistré</th><th>Ajouté le</th><th>État</th><th>Action</th></tr></thead><tbody id="allProductsBody"><tr><td colspan="7" class="loading">Ouvre cette rubrique pour charger les produits.</td></tr></tbody></table></div></div></section>
+      <section id="page-finance" class="admin-page"><div class="welcome"><h2>Finances et reversements</h2><p>Demandes de retrait, paiements, reversements et commissions de la plateforme.</p></div><div class="panel" style="margin-bottom:18px"><div class="panel-head"><h3>Demandes de retrait</h3><button class="btn btn-dark" onclick="loadWithdrawalRequests()">Actualiser</button></div><div class="table-scroll"><table class="admin-table"><thead><tr><th>Vendeur</th><th>N° Mobile Money</th><th>Montant demandé</th><th>Date</th><th>Statut</th><th>Action</th></tr></thead><tbody id="withdrawalsAdminBody"><tr><td colspan="6" class="loading">Chargement…</td></tr></tbody></table></div></div><div class="panel"><div class="panel-head"><h3>Suivi des reversements par boutique</h3><button class="btn btn-dark" onclick="loadAdminOverview()">Actualiser</button></div><div class="table-scroll"><table class="admin-table"><thead><tr><th>Boutique</th><th>Ventes</th><th>Déjà reversé</th><th>Solde dû (90%)</th><th>Action</th></tr></thead><tbody id="storesOverviewBody"><tr><td colspan="5" class="loading">Chargement…</td></tr></tbody></table></div></div></section>
+      <section id="page-growth" class="admin-page"><div class="welcome"><h2>Promotions et boosts</h2><p>Demandes de mise en avant publicitaire des boutiques.</p></div><div class="panel"><div class="panel-head"><h3>Demandes de boost Facebook</h3><button class="btn btn-dark" onclick="loadBoostRequests()">Actualiser</button></div><div class="table-scroll"><table class="admin-table"><thead><tr><th>Boutique</th><th>Forfait</th><th>Montant</th><th>Statut</th><th>Action</th></tr></thead><tbody id="boostsAdminBody"><tr><td colspan="5" class="loading">Chargement…</td></tr></tbody></table></div></div></section>
+      <section id="page-legacy" class="admin-page"><div class="welcome"><h2>Catalogue public du site</h2><p>Gestion des produits mis en avant sur le site principal EtaChop. Cette partie existante est conservée.</p></div>
+
+    <div class="legacy-admin-content">
     <div class="welcome">
       <h2>Bonjour 👋</h2>
       <p>Ajoute un produit avec sa photo — il apparaît sur le site en quelques secondes.</p>
@@ -326,6 +370,7 @@
         </div>
       </div>
     </div>
+    </div></section>
   </div>
 </div>
 
@@ -335,7 +380,7 @@
   // navigateur uniquement — suffisant pour un usage simple, pas
   // pour une vraie protection bancaire.
   // ============================================================
-  const ADMIN_PASSWORD = "Gaeleta1";
+  let ADMIN_PASSWORD = "";
   const SUPABASE_URL = "https://reghryppfweynclehwgv.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJlZ2hyeXBwZndleW5jbGVod2d2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM1NzU5OTEsImV4cCI6MjA5OTE1MTk5MX0.8AjXK3mQeu0JfzaFrj6dENVJOtouldRiMi2ESWA2IzM";
 
@@ -350,34 +395,35 @@
     }
   }
 
-  function tryLogin(){
+  async function tryLogin(){
     const val = document.getElementById('passwordInput').value;
-    if(val === ADMIN_PASSWORD){
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = 'Vérification…';
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/admin-console`, {
+        method:'POST', headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
+        body:JSON.stringify({adminSecret:val, action:'overview'})
+      });
+      if(!res.ok) throw new Error('Identifiants incorrects');
+      ADMIN_PASSWORD = val;
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('dashboard').style.display = 'block';
       sessionStorage.setItem('etaAdminLoggedIn', '1');
-      loadProducts();
-      loadAdminOverview();
-      loadWithdrawalRequests();
-      loadBoostRequests();
-    } else {
+      await loadSuperOverview();
+      loadProducts(); loadAdminOverview(); loadWithdrawalRequests(); loadBoostRequests();
+    } catch(err) {
+      document.getElementById('loginError').textContent = 'Mot de passe incorrect ou service indisponible.';
       document.getElementById('loginError').style.display = 'block';
-    }
+    } finally { btn.disabled = false; btn.textContent = 'Se connecter'; }
   }
   function logout(){
     sessionStorage.removeItem('etaAdminLoggedIn');
+    ADMIN_PASSWORD = ''; 
     document.getElementById('dashboard').style.display = 'none';
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('passwordInput').value = '';
   }
-  if(sessionStorage.getItem('etaAdminLoggedIn') === '1'){
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('dashboard').style.display = 'block';
-    loadProducts();
-    loadAdminOverview();
-    loadWithdrawalRequests();
-    loadBoostRequests();
-  }
+  // Pas de session locale persistante : le secret reste en mémoire uniquement.
 
   // ---------- Upload photo (aperçu avant envoi) ----------
   let selectedImageFile = null;
@@ -730,7 +776,43 @@
       alert("Erreur lors de la suppression : " + err.message);
     }
   }
+
+  let adminStores=[], adminOrders=[], adminUsers=[], adminProducts=[];
+  const adminMoney = (v,c='XAF') => `${Number(v||0).toLocaleString('fr-FR')} ${c||'XAF'}`;
+  const adminDate = v => v ? new Date(v).toLocaleDateString('fr-FR') : '—';
+  async function adminCall(action, extra={}){
+    const res=await fetch(`${SUPABASE_URL}/functions/v1/admin-console`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},body:JSON.stringify({adminSecret:ADMIN_PASSWORD,action,...extra})});
+    const data=await res.json(); if(!res.ok) throw new Error(data.error||'Erreur de chargement'); return data;
+  }
+  function showAdminPage(page,btn){
+    document.querySelectorAll('.admin-page').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.admin-nav button').forEach(x=>x.classList.remove('active'));
+    document.getElementById('page-'+page).classList.add('active'); if(btn)btn.classList.add('active');
+    document.querySelector('.legacy-admin-content').style.display=page==='legacy'?'block':'none';
+    if(page==='stores'&&!adminStores.length)loadAdminStores(); if(page==='orders'&&!adminOrders.length)loadAdminOrders();
+    if(page==='users'&&!adminUsers.length)loadAdminUsers(); if(page==='catalog'&&!adminProducts.length)loadAdminProducts();
+  }
+  async function loadSuperOverview(){
+    try{const d=await adminCall('overview');const vals=[d.totalStores,d.totalOrders,adminMoney(d.revenueFcfa,'FCFA'),d.totalUsers,d.activeProducts,d.totalVisits,d.newStores7d,d.paidOrders];
+      document.getElementById('superKpis').innerHTML=vals.map((v,i)=>`<div class="admin-kpi"><b>${v}</b><span>${['Boutiques créées','Commandes totales','Chiffre d’affaires enregistré','Comptes utilisateurs','Produits actifs','Visites de boutiques','Nouvelles boutiques (7 jours)','Commandes confirmées / livrées'][i]}</span></div>`).join('');
+      document.getElementById('recentStoresBody').innerHTML=(d.recentStores||[]).map(s=>`<tr><td><b>${escAdmin(s.name)}</b></td><td>${escAdmin(s.slug)}.etachop.com</td><td>${escAdmin(s.country_code||'—')} / ${escAdmin(s.currency_code||'—')}</td><td>${adminDate(s.created_at)}</td><td><span class="admin-pill">${s.is_published?'En ligne':'Masquée'}</span></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Aucune boutique</td></tr>';
+    }catch(e){document.getElementById('superKpis').innerHTML=`<div class="empty">${escAdmin(e.message)}</div>`;}
+  }
+  function escAdmin(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  async function loadAdminStores(){const b=document.getElementById('storesAdminBody');b.innerHTML='<tr><td colspan="7" class="loading">Chargement…</td></tr>';try{adminStores=(await adminCall('stores')).stores||[];renderAdminStores();}catch(e){b.innerHTML=`<tr><td colspan="7">${escAdmin(e.message)}</td></tr>`;}}
+  function renderAdminStores(){const f=document.getElementById('storesFilter')?.value||'all';let a=adminStores.filter(s=>f==='all'||(f==='published'?s.is_published:!s.is_published));const q=(document.getElementById('storesSearch')?.value||'').toLowerCase();a=a.filter(s=>[s.name,s.slug,s.vendor_email,s.vendor_phone].join(' ').toLowerCase().includes(q));document.getElementById('storesAdminBody').innerHTML=a.map(s=>`<tr><td><b>${escAdmin(s.name)}</b><br><small>${escAdmin(s.vendor_email||s.vendor_phone||'Vendeur')} · ${escAdmin(s.slug)}</small></td><td>${escAdmin(s.country_code||'—')} / ${escAdmin(s.currency_code||'—')}</td><td>${s.active_products_count}/${s.products_count}</td><td>${s.orders_count}</td><td>${adminMoney(s.revenue_fcfa,'FCFA')}</td><td><span class="admin-pill">${s.is_published?'En ligne':'Masquée'}</span></td><td><button class="admin-action" onclick="showStoreDetail('${s.id}')">Détails</button><button class="admin-action light" onclick="toggleStore('${s.id}',${!s.is_published})">${s.is_published?'Masquer':'Publier'}</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Aucune boutique trouvée.</td></tr>';}
+  async function toggleStore(id,published){if(!confirm(published?'Publier cette boutique ?':'Masquer cette boutique ?'))return;try{await adminCall('set_store_published',{storeId:id,published});await loadAdminStores();await loadSuperOverview();}catch(e){alert(e.message)}}
+  async function showStoreDetail(id){const p=document.getElementById('storeDetailPanel');p.innerHTML='<div class="loading">Chargement de la fiche boutique…</div>';try{const d=await adminCall('store_detail',{storeId:id}),s=d.store,v=d.vendor||{};p.innerHTML=`<div class="panel"><div class="panel-head"><h3>Fiche boutique : ${escAdmin(s.name)}</h3><button class="admin-action light" onclick="document.getElementById('storeDetailPanel').innerHTML=''">Fermer</button></div><div class="panel-body"><div class="admin-detail"><div class="stat-card"><b>Vendeur</b><p>${escAdmin(v.email||'—')}<br>${escAdmin(v.phone||'')}</p></div><div class="stat-card"><b>Boutique</b><p>${escAdmin(s.slug)} · ${escAdmin(s.country_code)} / ${escAdmin(s.currency_code)}<br>${s.is_published?'En ligne':'Masquée'} · Plan ${escAdmin(s.plan)}</p></div><div class="stat-card"><b>Activité</b><p>${d.orders.length} commandes · ${d.products.length} produits · ${d.visits.length} visites récentes</p></div><div class="stat-card"><b>Abonnement</b><p>${s.subscription_active?'Actif':'Non actif'}<br>Expiration : ${adminDate(s.subscription_expires_at||s.trial_ends_at)}</p></div></div><h3 style="margin:20px 0 8px">Dernières commandes</h3><div class="table-scroll"><table class="admin-table"><thead><tr><th>Date</th><th>Client</th><th>Produit</th><th>Montant</th><th>Statut</th></tr></thead><tbody>${d.orders.slice(0,20).map(o=>`<tr><td>${adminDate(o.created_at)}</td><td>${escAdmin(o.customer_name)}<br>${escAdmin(o.customer_phone)}</td><td>${escAdmin(o.product_name_snapshot)}</td><td>${adminMoney(o.amount_fcfa,'FCFA')}</td><td>${escAdmin(o.status)}</td></tr>`).join('')||'<tr><td colspan="5">Aucune commande</td></tr>'}</tbody></table></div><h3 style="margin:20px 0 8px">Produits de cette boutique</h3><div class="table-scroll"><table class="admin-table"><thead><tr><th>Produit</th><th>Type</th><th>Prix enregistré</th><th>État</th></tr></thead><tbody>${d.products.map(x=>`<tr><td>${escAdmin(x.name)}</td><td>${escAdmin(x.product_type)}</td><td>${adminMoney(x.price_fcfa,'FCFA')}</td><td>${x.is_active?'Actif':'Désactivé'}</td></tr>`).join('')||'<tr><td colspan="4">Aucun produit</td></tr>'}</tbody></table></div><h3 style="margin:20px 0 8px">Trafic récent</h3><p>${d.visits.length} visites listées · appareils : ${[...new Set(d.visits.map(x=>x.device_type).filter(Boolean))].map(escAdmin).join(', ')||'non renseigné'} · sources : ${[...new Set(d.visits.map(x=>x.traffic_source).filter(Boolean))].map(escAdmin).join(', ')||'non renseigné'}</p></div></div>`;}catch(e){p.innerHTML=`<div class="panel-body">${escAdmin(e.message)}</div>`}}
+  async function loadAdminOrders(){const b=document.getElementById('ordersAdminBody');b.innerHTML='<tr><td colspan="7">Chargement…</td></tr>';try{adminOrders=(await adminCall('orders')).orders||[];renderAdminOrders()}catch(e){b.innerHTML=`<tr><td colspan="7">${escAdmin(e.message)}</td></tr>`}}
+  function renderAdminOrders(){const st=document.getElementById('ordersStatus')?.value||'all',q=(document.getElementById('ordersSearch')?.value||'').toLowerCase();let a=adminOrders.filter(o=>(st==='all'||o.status===st)&&[o.customer_name,o.customer_phone,o.product_name_snapshot,o.dp_stores?.name,o.tracking_code].join(' ').toLowerCase().includes(q));document.getElementById('ordersAdminBody').innerHTML=a.map(o=>`<tr><td>${adminDate(o.created_at)}</td><td>${escAdmin(o.dp_stores?.name||'—')}</td><td>${escAdmin(o.customer_name)}<br>${escAdmin(o.customer_phone)}</td><td>${escAdmin(o.product_name_snapshot)}</td><td>${adminMoney(o.amount_fcfa,'FCFA (valeur stockée)')}</td><td><span class="admin-pill">${escAdmin(o.status)}</span></td><td>${escAdmin((o.dp_payments||[]).map(x=>x.provider+' / '+x.status).join(', ')||'Non renseigné')}</td></tr>`).join('')||'<tr><td colspan="7">Aucune commande trouvée.</td></tr>';}
+  async function loadAdminUsers(){const b=document.getElementById('usersAdminBody');b.innerHTML='<tr><td colspan="6">Chargement…</td></tr>';try{adminUsers=(await adminCall('users')).users||[];b.innerHTML=adminUsers.map(u=>`<tr><td>${escAdmin(u.email||'—')}<br>${escAdmin(u.phone||'')}</td><td>${escAdmin(u.role)}</td><td>${(u.stores||[]).map(s=>escAdmin(s.name)).join(', ')||'—'}</td><td>${u.orders_count}</td><td>${adminDate(u.created_at)}</td><td>${adminDate(u.last_sign_in_at)}</td></tr>`).join('')||'<tr><td colspan="6">Aucun compte</td></tr>';}catch(e){b.innerHTML=`<tr><td colspan="6">${escAdmin(e.message)}</td></tr>`}}
+  async function loadAdminProducts(){const b=document.getElementById('allProductsBody');b.innerHTML='<tr><td colspan="7">Chargement…</td></tr>';try{adminProducts=(await adminCall('products')).products||[];renderAdminProducts()}catch(e){b.innerHTML=`<tr><td colspan="7">${escAdmin(e.message)}</td></tr>`}}
+  function renderAdminProducts(){const f=document.getElementById('productsFilter')?.value||'all',q=(document.getElementById('productsSearch')?.value||'').toLowerCase();let a=adminProducts.filter(p=>(f==='all'||(f==='active'?p.is_active:!p.is_active))&&[p.name,p.dp_stores?.name].join(' ').toLowerCase().includes(q));document.getElementById('allProductsBody').innerHTML=a.map(p=>`<tr><td>${escAdmin(p.name)}</td><td>${escAdmin(p.dp_stores?.name||'—')}</td><td>${escAdmin(p.product_type)}</td><td>${adminMoney(p.price_fcfa,p.dp_stores?.currency_code||'XAF')}</td><td>${adminDate(p.created_at)}</td><td>${p.is_active?'Actif':'Désactivé'}</td><td><button class="admin-action ${p.is_active?'warn':'light'}" onclick="toggleAdminProduct('${p.id}',${!p.is_active})">${p.is_active?'Désactiver':'Réactiver'}</button></td></tr>`).join('')||'<tr><td colspan="7">Aucun produit</td></tr>';}
+  async function toggleAdminProduct(id,active){if(!confirm(active?'Réactiver ce produit ?':'Désactiver ce produit ?'))return;try{await adminCall('set_product_active',{productId:id,active});await loadAdminProducts()}catch(e){alert(e.message)}}
+  function filterAdminTable(inputId,bodyId){const q=(document.getElementById(inputId)?.value||'').toLowerCase();const body=document.getElementById(bodyId);if(!body)return;body.querySelectorAll('tr').forEach(tr=>tr.style.display=tr.innerText.toLowerCase().includes(q)?'':'none');}
+
 </script>
 
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("admin-sw.js").catch(()=>{}));}</script>
 </body>
 </html>
