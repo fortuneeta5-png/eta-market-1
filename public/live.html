@@ -28,7 +28,15 @@ button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:
 .empty{background:#fff;padding:26px;border:1px dashed #d8e1dc;border-radius:14px;color:#78837e;text-align:center}
 .room{background:#111a20;color:#fff;border-radius:16px;padding:14px;margin-top:16px}
 .videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
-.videos video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#28343b;border-radius:12px}.hidden{display:none!important}
+.videos video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#28343b;border-radius:12px}.hidden
+.stage{position:relative;background:#05090c;border-radius:14px;min-height:230px;margin-top:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.stage video#screenStage{width:100%;max-height:70vh;object-fit:contain;background:#05090c}
+.stage .stageHint{color:#c9d4d0;text-align:center;padding:24px}
+.pip{position:absolute;right:14px;bottom:14px;width:clamp(100px,22%,190px);aspect-ratio:4/5;border:2px solid #fff;border-radius:50%;overflow:hidden;background:#26343a;box-shadow:0 5px 22px #0008;z-index:3;touch-action:none;cursor:grab}
+.pip video{width:100%;height:100%;object-fit:cover}.pip.off{display:none}
+.roomTools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.roomTools label{background:#fff;color:#26332d;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}.roomTools input{display:none}
+.slideControls{display:flex;gap:8px;align-items:center;justify-content:center;padding:9px;flex-wrap:wrap}.slideControls button{background:#26363e;color:white}.slideControls span{font-size:12px;color:#dce5e0}
+#slideCanvas{max-width:100%;max-height:70vh;object-fit:contain;background:white}{display:none!important}
 @media(max-width:600px){main{margin:17px auto}.hero{padding:21px;display:block}.hero button{margin-top:16px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{padding:12px 15px}.tabs{overflow:auto}.tabs button{white-space:nowrap}}
 </style>
 </head>
@@ -80,17 +88,33 @@ button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:
     <div class="actions">
       <button class="soft" id="micBtn" onclick="toggleMic()">Couper le micro</button>
       <button class="soft" id="camBtn" onclick="toggleCam()">Couper la caméra</button>
-      <button class="soft" onclick="shareScreen()">Partager l’écran</button>
+      <button class="soft" id="screenBtn" onclick="shareScreen()">Partager l’écran</button>
+      <button class="soft" onclick="stopScreenShare()">Arrêter le partage</button>
+    </div>
+    <div class="roomTools">
+      <label>Importer des diapositives (images / PDF)<input id="slideFiles" type="file" accept="image/*,.pdf" multiple onchange="loadPresentation(event)"></label>
+      <button class="soft" onclick="togglePip()">Afficher / masquer mon visage</button>
+    </div>
+    <div class="notice" style="background:#26363e;color:#e5eeea">Pour présenter un PowerPoint, exporte-le d’abord en PDF, puis importe le PDF ici. Les images JPG/PNG sont aussi acceptées. Sur téléphone, le partage d’écran dépend du navigateur et des autorisations Android.</div>
+    <div class="stage" id="stage">
+      <div class="stageHint" id="stageHint">Ton écran partagé ou ta présentation apparaîtra ici.</div>
+      <video id="screenStage" autoplay playsinline class="hidden"></video>
+      <canvas id="slideCanvas" class="hidden"></canvas>
+      <div class="pip" id="pip"><video id="selfVideo" autoplay muted playsinline></video></div>
+    </div>
+    <div class="slideControls hidden" id="slideControls">
+      <button onclick="previousSlide()">Précédent</button><span id="slideCount">Diapositive 1 / 1</span><button onclick="nextSlide()">Suivant</button>
     </div>
     <div id="videos" class="videos"></div>
   </section>
   <div id="globalMsg" class="msg"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/dist/livekit-client.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 const API='https://reghryppfweynclehwgv.supabase.co/functions/v1/live-api';
 const ANON='sb_publishable_eLCGuXD6ZxMcl0aF1PtR7w_k-qFDvqT';
-let session=null,room=null,localMic=true,localCam=true;
+let session=null,room=null,localMic=true,localCam=true,screenTrack=null,slides=[],slideIndex=0,pdfDoc=null;
 try{session=JSON.parse(localStorage.getItem('vendoSession')||'null')}catch(e){}
 const $=id=>document.getElementById(id);
 function message(id,text,type){const el=$(id);el.textContent=text;el.className='msg'+(type?' '+type:'')}
@@ -133,10 +157,10 @@ async function register(e){
   catch(err){alert(err.message)}
 }
 $('createForm').addEventListener('submit',async ev=>{
-  ev.preventDefault();const v=Object.fromEntries(new FormData(ev.currentTarget).entries());
+  ev.preventDefault();const form=ev.currentTarget;const v=Object.fromEntries(new FormData(form).entries());
   v.capacity=v.capacity?Number(v.capacity):null;v.publish=v.publish==='true';v.recording_enabled=false;v.timezone='Africa/Brazzaville';
   message('createMsg','Création en cours…');
-  try{await call('create-event',v);message('createMsg','Événement créé.','success');ev.currentTarget.reset();tab('mine')}
+  try{await call('create-event',v);message('createMsg','Événement créé.','success');form.reset();tab('mine')}
   catch(e){message('createMsg',e.message,'error')}
 });
 async function join(e){
@@ -145,12 +169,12 @@ async function join(e){
     if(!window.LivekitClient)throw Error('Le module vidéo ne s’est pas chargé. Vérifie la connexion.');
     room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
     $('liveRoom').classList.remove('hidden');$('roomTitle').textContent=e.title;$('roomState').textContent='Connexion…';
-    room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,pub,participant)=>attachTrack(track,participant.identity));
-    room.on(LivekitClient.RoomEvent.TrackUnsubscribed,track=>track.detach().forEach(x=>x.remove()));
+    room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,pub,participant)=>{ if(track.kind==='video' && pub.source===LivekitClient.Track.Source.ScreenShare){showRemoteScreen(track)} else attachTrack(track,participant.identity); });
+    room.on(LivekitClient.RoomEvent.TrackUnsubscribed,track=>{track.detach().forEach(x=>x.remove());if(track.kind==='video')hideRemoteScreen();});
     await room.connect(j.server_url,j.token);
     if(j.role==='host'||e.audience_mode==='interactive'){await room.localParticipant.setCameraEnabled(true);await room.localParticipant.setMicrophoneEnabled(true)}
     $('roomState').textContent='Connecté · '+(j.role==='host'?'Organisateur':'Participant');
-    room.localParticipant.getTrackPublications().forEach(p=>{if(p.track)attachTrack(p.track,'Moi')});
+    room.localParticipant.getTrackPublications().forEach(p=>{if(p.track){if(p.source===LivekitClient.Track.Source.Camera){const v=p.track.attach();v.autoplay=true;v.muted=true;v.playsInline=true;$('selfVideo').replaceWith(v);v.id='selfVideo';}else if(p.source===LivekitClient.Track.Source.ScreenShare)showLocalScreen(p.track);else attachTrack(p.track,'Moi')}});
     $('liveRoom').scrollIntoView({behavior:'smooth'});
   }catch(err){message('globalMsg',err.message,'error')}
 }
@@ -160,9 +184,20 @@ function attachTrack(track,name){
   label.className='meta';label.style.color='#dce5e0';label.textContent=name;wrap.append(el,label);$('videos').appendChild(wrap);
 }
 async function toggleMic(){if(room){localMic=!localMic;await room.localParticipant.setMicrophoneEnabled(localMic);$('micBtn').textContent=localMic?'Couper le micro':'Activer le micro'}}
-async function toggleCam(){if(room){localCam=!localCam;await room.localParticipant.setCameraEnabled(localCam);$('camBtn').textContent=localCam?'Couper la caméra':'Activer la caméra'}}
-async function shareScreen(){if(room){try{await room.localParticipant.setScreenShareEnabled(true)}catch(e){message('globalMsg','Partage d’écran indisponible sur cet appareil.','error')}}}
-async function leaveRoom(){if(room){await room.disconnect();room=null}$('videos').replaceChildren();$('liveRoom').classList.add('hidden')}
+async function toggleCam(){if(room){localCam=!localCam;await room.localParticipant.setCameraEnabled(localCam);$('camBtn').textContent=localCam?'Couper la caméra':'Activer la caméra';const pub=room.localParticipant.getTrackPublication(LivekitClient.Track.Source.Camera);if(pub&&pub.track){const v=pub.track.attach();v.autoplay=true;v.muted=true;v.playsInline=true;$('selfVideo').replaceWith(v);v.id='selfVideo'}else $('pip').classList.add('off')}}
+async function shareScreen(){if(room){try{await room.localParticipant.setScreenShareEnabled(true);const pub=room.localParticipant.getTrackPublication(LivekitClient.Track.Source.ScreenShare);if(pub&&pub.track)showLocalScreen(pub.track);$('screenBtn').textContent='Écran partagé'}catch(e){message('globalMsg','Partage d’écran refusé ou non pris en charge par ce navigateur. Essaie avec Chrome et autorise la capture d’écran.','error')}}}
+async function stopScreenShare(){if(room){try{await room.localParticipant.setScreenShareEnabled(false)}catch(e){}hideRemoteScreen();$('screenBtn').textContent='Partager l’écran'}}
+function showLocalScreen(track){const v=track.attach();v.id='screenStage';v.autoplay=true;v.playsInline=true;$('screenStage').replaceWith(v);v.id='screenStage';v.classList.remove('hidden');$('slideCanvas').classList.add('hidden');$('stageHint').classList.add('hidden')}
+function showRemoteScreen(track){const v=track.attach();v.id='screenStage';v.autoplay=true;v.playsInline=true;$('screenStage').replaceWith(v);v.id='screenStage';v.classList.remove('hidden');$('slideCanvas').classList.add('hidden');$('stageHint').classList.add('hidden')}
+function hideRemoteScreen(){const v=$('screenStage');if(v){v.classList.add('hidden');v.srcObject=null}if(!slides.length)$('stageHint').classList.remove('hidden')}
+function togglePip(){$('pip').classList.toggle('off')}
+// PiP draggable with pointer events, including touch screens.
+(()=>{const pip=$('pip'),stage=$('stage');let drag=false,dx=0,dy=0;pip.addEventListener('pointerdown',e=>{drag=true;const r=pip.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;pip.setPointerCapture(e.pointerId)});pip.addEventListener('pointermove',e=>{if(!drag)return;const r=stage.getBoundingClientRect();let x=e.clientX-r.left-dx,y=e.clientY-r.top-dy;x=Math.max(0,Math.min(x,r.width-pip.offsetWidth));y=Math.max(0,Math.min(y,r.height-pip.offsetHeight));pip.style.left=x+'px';pip.style.top=y+'px';pip.style.right='auto';pip.style.bottom='auto'});pip.addEventListener('pointerup',()=>drag=false);pip.addEventListener('pointercancel',()=>drag=false)})();
+async function loadPresentation(ev){const files=[...ev.target.files||[]];if(!files.length)return;slides=[];pdfDoc=null;for(const f of files){if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){try{if(!window.pdfjsLib)throw Error('Lecteur PDF indisponible');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const buf=await f.arrayBuffer();pdfDoc=await pdfjsLib.getDocument({data:buf}).promise;for(let n=1;n<=pdfDoc.numPages;n++)slides.push({kind:'pdf',page:n})}catch(err){message('globalMsg','Impossible de lire ce PDF : '+err.message,'error')}}else if(f.type.startsWith('image/')){const url=URL.createObjectURL(f);slides.push({kind:'image',url,name:f.name})}}
+slideIndex=0;if(slides.length){$('slideControls').classList.remove('hidden');$('screenStage').classList.add('hidden');$('stageHint').classList.add('hidden');await renderSlide()}else message('globalMsg','Aucun fichier image ou PDF exploitable. Pour PowerPoint, exporte le fichier en PDF avant import.','error')}
+async function renderSlide(){const s=slides[slideIndex],canvas=$('slideCanvas');canvas.classList.remove('hidden');$('screenStage').classList.add('hidden');$('stageHint').classList.add('hidden');if(s.kind==='image'){const img=new Image();img.onload=()=>{canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);canvas.getContext('2d').drawImage(img,0,0)};img.src=s.url}else if(s.kind==='pdf'){const page=await pdfDoc.getPage(s.page);const vp=page.getViewport({scale:1.5});canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise}$('slideCount').textContent='Diapositive '+(slideIndex+1)+' / '+slides.length}
+function previousSlide(){if(slideIndex>0){slideIndex--;renderSlide()}}function nextSlide(){if(slideIndex<slides.length-1){slideIndex++;renderSlide()}}
+async function leaveRoom(){if(room){await room.disconnect();room=null}$('videos').replaceChildren();$('liveRoom').classList.add('hidden');$('slideControls').classList.add('hidden');slides.forEach(s=>{if(s.url)URL.revokeObjectURL(s.url)});slides=[];hideRemoteScreen()}
 if(!session||!session.access_token)message('globalMsg','Connecte-toi à EtaChop pour créer un événement ou t’inscrire.','error');
 loadPublic();
 </script>
