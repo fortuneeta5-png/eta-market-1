@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e63946">
+<title>EtaChop Live</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#17231f;background:#f6f8f7;--red:#e63946;--line:#e7ece9}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:700}
+.primary{background:var(--red);color:#fff}.soft{background:#fff1f2;color:#b72b37;border:1px solid #f5dadd}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:14px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:900}.brand b{color:var(--red)}main{max-width:1100px;margin:28px auto;padding:0 18px 50px}
+.hero{background:linear-gradient(115deg,#182b35,#315e5b);color:#fff;border-radius:20px;padding:26px;display:flex;justify-content:space-between;gap:18px;align-items:center}
+.hero h1{margin:0 0 7px;font-size:clamp(25px,4vw,36px)}.hero p{margin:0;color:#d5e1dc;max-width:580px;line-height:1.55}
+.tabs{display:flex;gap:8px;margin:22px 0}.tabs button{background:#fff;border:1px solid var(--line);color:#65716b}
+.tabs button.active{background:#fff0f1;color:#bd2c38;border-color:#f1cbd0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px}.card h3{margin:0 0 8px;font-size:17px}
+.meta{font-size:12px;color:#77827d;line-height:1.7}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#edf5f0;color:#267047;font-size:11px;font-weight:800;margin-bottom:9px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.section{display:none}.section.active{display:block}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:12px}.field.full{grid-column:1/-1}
+.field label{display:block;font-size:12px;font-weight:750;margin-bottom:6px;color:#53615a}
+.field input,.field select,.field textarea{width:100%;border:1px solid #dfe7e2;border-radius:10px;background:#fff;padding:12px;color:#18251f}
+.field textarea{min-height:85px;resize:vertical}.notice{padding:12px 14px;border-radius:10px;background:#fff7e8;color:#825713;font-size:13px;line-height:1.5;margin:12px 0}
+.msg{margin:12px 0;font-size:13px;font-weight:700}.error{color:#b42332}.success{color:#197044}
+.empty{background:#fff;padding:26px;border:1px dashed #d8e1dc;border-radius:14px;color:#78837e;text-align:center}
+.room{background:#111a20;color:#fff;border-radius:16px;padding:14px;margin-top:16px}
+.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.videos video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#28343b;border-radius:12px}.hidden{display:none!important}
+@media(max-width:600px){main{margin:17px auto}.hero{padding:21px;display:block}.hero button{margin-top:16px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{padding:12px 15px}.tabs{overflow:auto}.tabs button{white-space:nowrap}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">EtaChop <b>Live</b></div>
+  <button class="soft" onclick="location.href='/dashboard.html'">Retour au tableau de bord</button>
+</header>
+<main>
+  <section class="hero">
+    <div><h1>Vos événements, en direct.</h1><p>Organisez des consultations, des formations et des webinaires depuis EtaChop. Les salles interactives et les webinaires accueillent des audiences adaptées à leur configuration technique.</p></div>
+    <button class="primary" onclick="tab('create')">Créer un événement</button>
+  </section>
+  <div class="tabs">
+    <button class="active" data-tab="events" onclick="tab('events')">Découvrir</button>
+    <button data-tab="mine" onclick="tab('mine')">Mes événements</button>
+    <button data-tab="create" onclick="tab('create')">Créer un Live</button>
+  </div>
+  <section class="section active" id="events"><div id="publicList" class="grid"><div class="empty">Chargement…</div></div></section>
+  <section class="section" id="mine"><div id="mineList" class="grid"><div class="empty">Chargement…</div></div></section>
+  <section class="section" id="create">
+    <div class="card">
+      <h2>Créer un événement</h2>
+      <p class="meta">Cette première interface permet de créer des événements gratuits. Le paiement des événements payants doit être relié au checkout EtaChop avant activation.</p>
+      <form id="createForm">
+        <div class="formgrid">
+          <div class="field full"><label>Titre</label><input name="title" required minlength="3" maxlength="180" placeholder="Ex. Formation pratique : vendre en ligne"></div>
+          <div class="field full"><label>Description</label><textarea name="description" placeholder="Présente le programme et les objectifs."></textarea></div>
+          <div class="field"><label>Type</label><select name="event_type"><option value="training">Formation</option><option value="workshop">Atelier</option><option value="webinar">Webinaire / conférence</option><option value="consultation">Consultation</option></select></div>
+          <div class="field"><label>Format</label><select name="audience_mode"><option value="interactive">Salle interactive</option><option value="webinar">Webinaire</option></select></div>
+          <div class="field"><label>Début</label><input name="starts_at" type="datetime-local" required></div>
+          <div class="field"><label>Fin</label><input name="ends_at" type="datetime-local" required></div>
+          <div class="field"><label>Accès</label><select name="access_type"><option value="free">Gratuit</option><option value="paid" disabled>Payant — bientôt disponible</option></select></div>
+          <div class="field"><label>Capacité (optionnel)</label><input name="capacity" type="number" min="1" placeholder="Non définie"></div>
+          <div class="field"><label>Visibilité</label><select name="visibility"><option value="public">Public</option><option value="unlisted">Non répertorié</option><option value="private">Privé</option></select></div>
+          <div class="field"><label>Publication</label><select name="publish"><option value="true">Publier maintenant</option><option value="false">Brouillon</option></select></div>
+        </div>
+        <div class="notice">L’enregistrement vidéo et la vente des replays ne sont pas encore activés. Ils nécessitent le consentement des participants, le stockage privé et le raccordement au système de produits EtaChop.</div>
+        <div id="createMsg" class="msg"></div>
+        <button class="primary" type="submit">Créer l’événement</button>
+      </form>
+    </div>
+  </section>
+  <section class="room hidden" id="liveRoom">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div><strong id="roomTitle">Salle EtaChop Live</strong><div id="roomState" class="meta" style="color:#c5d1cc">Connexion…</div></div>
+      <button class="soft" onclick="leaveRoom()">Quitter</button>
+    </div>
+    <div class="actions">
+      <button class="soft" id="micBtn" onclick="toggleMic()">Couper le micro</button>
+      <button class="soft" id="camBtn" onclick="toggleCam()">Couper la caméra</button>
+      <button class="soft" onclick="shareScreen()">Partager l’écran</button>
+    </div>
+    <div id="videos" class="videos"></div>
+  </section>
+  <div id="globalMsg" class="msg"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/dist/livekit-client.umd.min.js"></script>
+<script>
+const API='https://reghryppfweynclehwgv.supabase.co/functions/v1/live-api';
+const ANON='sb_publishable_eLCGuXD6ZxMcl0aF1PtR7w_k-qFDvqT';
+let session=null,room=null,localMic=true,localCam=true;
+try{session=JSON.parse(localStorage.getItem('vendoSession')||'null')}catch(e){}
+const $=id=>document.getElementById(id);
+function message(id,text,type){const el=$(id);el.textContent=text;el.className='msg'+(type?' '+type:'')}
+async function call(action,data){
+  if(!session||!session.access_token)throw Error('Connecte-toi à EtaChop pour continuer.');
+  const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':ANON},body:JSON.stringify(Object.assign({action},data||{}))});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok)throw Error(j.error||'Erreur serveur '+res.status);
+  return j;
+}
+function tab(name){
+  document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+  $(name).classList.add('active');
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));
+  if(name==='events')loadPublic();if(name==='mine')loadMine();
+}
+function date(v){return new Date(v).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}
+function eventCard(e,owner){
+  const d=document.createElement('article');d.className='card';
+  const pill=document.createElement('span');pill.className='pill';pill.textContent=e.access_type==='paid'?'Payant':'Gratuit';
+  const h=document.createElement('h3');h.textContent=e.title;
+  const m=document.createElement('div');m.className='meta';m.textContent=(e.event_type||'Live')+' · '+date(e.starts_at)+' · '+(e.audience_mode==='webinar'?'Webinaire':'Interactif');
+  const a=document.createElement('div');a.className='actions';
+  const b=document.createElement('button');b.className=owner?'primary':'soft';b.textContent=owner?'Rejoindre':'S’inscrire';
+  b.disabled=!owner&&e.access_type==='paid';b.onclick=()=>owner?join(e):register(e);
+  a.appendChild(b);d.append(pill,h,m,a);return d;
+}
+async function loadPublic(){
+  const root=$('publicList');root.innerHTML='<div class="empty">Chargement…</div>';
+  try{const j=await call('list-public',{});root.replaceChildren(...(j.events||[]).map(e=>eventCard(e,false)));if(!j.events||!j.events.length)root.innerHTML='<div class="empty">Aucun événement public pour le moment.</div>'}
+  catch(e){root.innerHTML='<div class="empty"></div>';root.firstChild.textContent=e.message}
+}
+async function loadMine(){
+  const root=$('mineList');root.innerHTML='<div class="empty">Chargement…</div>';
+  try{const j=await call('list-mine',{});root.replaceChildren(...(j.events||[]).map(e=>eventCard(e,true)));if(!j.events||!j.events.length)root.innerHTML='<div class="empty">Tu n’as pas encore créé d’événement.</div>'}
+  catch(e){root.innerHTML='<div class="empty"></div>';root.firstChild.textContent=e.message}
+}
+async function register(e){
+  try{const j=await call('register-free',{event_id:e.id});alert(j.waitlisted?j.message:'Inscription confirmée.');loadPublic()}
+  catch(err){alert(err.message)}
+}
+$('createForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();const v=Object.fromEntries(new FormData(ev.currentTarget).entries());
+  v.capacity=v.capacity?Number(v.capacity):null;v.publish=v.publish==='true';v.recording_enabled=false;v.timezone='Africa/Brazzaville';
+  message('createMsg','Création en cours…');
+  try{await call('create-event',v);message('createMsg','Événement créé.','success');ev.currentTarget.reset();tab('mine')}
+  catch(e){message('createMsg',e.message,'error')}
+});
+async function join(e){
+  try{
+    const j=await call('join-token',{event_id:e.id});
+    if(!window.LivekitClient)throw Error('Le module vidéo ne s’est pas chargé. Vérifie la connexion.');
+    room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
+    $('liveRoom').classList.remove('hidden');$('roomTitle').textContent=e.title;$('roomState').textContent='Connexion…';
+    room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,pub,participant)=>attachTrack(track,participant.identity));
+    room.on(LivekitClient.RoomEvent.TrackUnsubscribed,track=>track.detach().forEach(x=>x.remove()));
+    await room.connect(j.server_url,j.token);
+    if(j.role==='host'||e.audience_mode==='interactive'){await room.localParticipant.setCameraEnabled(true);await room.localParticipant.setMicrophoneEnabled(true)}
+    $('roomState').textContent='Connecté · '+(j.role==='host'?'Organisateur':'Participant');
+    room.localParticipant.getTrackPublications().forEach(p=>{if(p.track)attachTrack(p.track,'Moi')});
+    $('liveRoom').scrollIntoView({behavior:'smooth'});
+  }catch(err){message('globalMsg',err.message,'error')}
+}
+function attachTrack(track,name){
+  const el=track.attach();el.autoplay=true;el.playsInline=true;
+  const wrap=document.createElement('div');const label=document.createElement('div');
+  label.className='meta';label.style.color='#dce5e0';label.textContent=name;wrap.append(el,label);$('videos').appendChild(wrap);
+}
+async function toggleMic(){if(room){localMic=!localMic;await room.localParticipant.setMicrophoneEnabled(localMic);$('micBtn').textContent=localMic?'Couper le micro':'Activer le micro'}}
+async function toggleCam(){if(room){localCam=!localCam;await room.localParticipant.setCameraEnabled(localCam);$('camBtn').textContent=localCam?'Couper la caméra':'Activer la caméra'}}
+async function shareScreen(){if(room){try{await room.localParticipant.setScreenShareEnabled(true)}catch(e){message('globalMsg','Partage d’écran indisponible sur cet appareil.','error')}}}
+async function leaveRoom(){if(room){await room.disconnect();room=null}$('videos').replaceChildren();$('liveRoom').classList.add('hidden')}
+if(!session||!session.access_token)message('globalMsg','Connecte-toi à EtaChop pour créer un événement ou t’inscrire.','error');
+loadPublic();
+</script>
+</body>
+</html>
