@@ -28,15 +28,16 @@ button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:
 .empty{background:#fff;padding:26px;border:1px dashed #d8e1dc;border-radius:14px;color:#78837e;text-align:center}
 .room{background:#111a20;color:#fff;border-radius:16px;padding:14px;margin-top:16px}
 .videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
-.videos video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#28343b;border-radius:12px}.hidden
+.videos video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#28343b;border-radius:12px}
+.hidden{display:none!important}
 .stage{position:relative;background:#05090c;border-radius:14px;min-height:230px;margin-top:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .stage video#screenStage{width:100%;max-height:70vh;object-fit:contain;background:#05090c}
 .stage .stageHint{color:#c9d4d0;text-align:center;padding:24px}
-.pip{position:absolute;right:14px;bottom:14px;width:clamp(100px,22%,190px);aspect-ratio:4/5;border:2px solid #fff;border-radius:50%;overflow:hidden;background:#26343a;box-shadow:0 5px 22px #0008;z-index:3;touch-action:none;cursor:grab}
+.pip{position:absolute;right:14px;bottom:14px;width:clamp(88px,22%,145px);aspect-ratio:1/1;border:2px solid #fff;border-radius:50%;overflow:hidden;background:#26343a;box-shadow:0 5px 22px #0008;z-index:3;touch-action:none;cursor:grab}
 .pip video{width:100%;height:100%;object-fit:cover}.pip.off{display:none}
 .roomTools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.roomTools label{background:#fff;color:#26332d;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}.roomTools input{display:none}
 .slideControls{display:flex;gap:8px;align-items:center;justify-content:center;padding:9px;flex-wrap:wrap}.slideControls button{background:#26363e;color:white}.slideControls span{font-size:12px;color:#dce5e0}
-#slideCanvas{max-width:100%;max-height:70vh;object-fit:contain;background:white}{display:none!important}
+#slideCanvas{display:block;max-width:100%;max-height:70vh;object-fit:contain;background:white}
 @media(max-width:600px){main{margin:17px auto}.hero{padding:21px;display:block}.hero button{margin-top:16px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{padding:12px 15px}.tabs{overflow:auto}.tabs button{white-space:nowrap}}
 </style>
 </head>
@@ -92,7 +93,7 @@ button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:
       <button class="soft" onclick="stopScreenShare()">Arrêter le partage</button>
     </div>
     <div class="roomTools">
-      <label>Importer des diapositives (images / PDF)<input id="slideFiles" type="file" accept="image/*,.pdf" multiple onchange="loadPresentation(event)"></label>
+      <label class="slideUpload">Ajouter un diaporama (PDF / images)<input id="slideFiles" type="file" accept="image/*,.pdf" multiple onchange="loadPresentation(event)"></label>
       <button class="soft" onclick="togglePip()">Afficher / masquer mon visage</button>
     </div>
     <div class="notice" style="background:#26363e;color:#e5eeea">Pour présenter un PowerPoint, exporte-le d’abord en PDF, puis importe le PDF ici. Les images JPG/PNG sont aussi acceptées. Sur téléphone, le partage d’écran dépend du navigateur et des autorisations Android.</div>
@@ -114,7 +115,7 @@ button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:
 <script>
 const API='https://reghryppfweynclehwgv.supabase.co/functions/v1/live-api';
 const ANON='sb_publishable_eLCGuXD6ZxMcl0aF1PtR7w_k-qFDvqT';
-let session=null,room=null,localMic=true,localCam=true,screenTrack=null,slides=[],slideIndex=0,pdfDoc=null;
+let session=null,room=null,localMic=true,localCam=true,screenTrack=null,slideStream=null,slidePublication=null,slides=[],slideIndex=0,pdfDoc=null;
 try{session=JSON.parse(localStorage.getItem('vendoSession')||'null')}catch(e){}
 const $=id=>document.getElementById(id);
 function message(id,text,type){const el=$(id);el.textContent=text;el.className='msg'+(type?' '+type:'')}
@@ -172,9 +173,23 @@ async function join(e){
     room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,pub,participant)=>{ if(track.kind==='video' && pub.source===LivekitClient.Track.Source.ScreenShare){showRemoteScreen(track)} else attachTrack(track,participant.identity); });
     room.on(LivekitClient.RoomEvent.TrackUnsubscribed,track=>{track.detach().forEach(x=>x.remove());if(track.kind==='video')hideRemoteScreen();});
     await room.connect(j.server_url,j.token);
-    if(j.role==='host'||e.audience_mode==='interactive'){await room.localParticipant.setCameraEnabled(true);await room.localParticipant.setMicrophoneEnabled(true)}
+    if(j.role==='host'||e.audience_mode==='interactive'){
+      try{
+        await room.localParticipant.setCameraEnabled(true);
+        localCam=true;
+        $('camBtn').textContent='Couper la caméra';
+        attachSelfCamera();
+      }catch(camErr){
+        localCam=false;
+        $('camBtn').textContent='Activer la caméra';
+        $('pip').classList.add('off');
+        message('globalMsg','La caméra n’a pas pu démarrer. Autorise la caméra dans les paramètres du navigateur, puis appuie sur « Activer la caméra ».','error');
+      }
+      try{await room.localParticipant.setMicrophoneEnabled(true);localMic=true;}
+      catch(micErr){message('globalMsg','Le micro n’a pas pu démarrer. Vérifie son autorisation dans le navigateur.','error');}
+    }
     $('roomState').textContent='Connecté · '+(j.role==='host'?'Organisateur':'Participant');
-    room.localParticipant.getTrackPublications().forEach(p=>{if(p.track){if(p.source===LivekitClient.Track.Source.Camera){const v=p.track.attach();v.autoplay=true;v.muted=true;v.playsInline=true;$('selfVideo').replaceWith(v);v.id='selfVideo';}else if(p.source===LivekitClient.Track.Source.ScreenShare)showLocalScreen(p.track);else attachTrack(p.track,'Moi')}});
+    room.localParticipant.getTrackPublications().forEach(p=>{if(p.track){if(p.source===LivekitClient.Track.Source.Camera){attachSelfCamera()}else if(p.source===LivekitClient.Track.Source.ScreenShare){showLocalScreen(p.track)}else attachTrack(p.track,'Moi')}});
     $('liveRoom').scrollIntoView({behavior:'smooth'});
   }catch(err){message('globalMsg',err.message,'error')}
 }
@@ -184,8 +199,53 @@ function attachTrack(track,name){
   label.className='meta';label.style.color='#dce5e0';label.textContent=name;wrap.append(el,label);$('videos').appendChild(wrap);
 }
 async function toggleMic(){if(room){localMic=!localMic;await room.localParticipant.setMicrophoneEnabled(localMic);$('micBtn').textContent=localMic?'Couper le micro':'Activer le micro'}}
-async function toggleCam(){if(room){localCam=!localCam;await room.localParticipant.setCameraEnabled(localCam);$('camBtn').textContent=localCam?'Couper la caméra':'Activer la caméra';const pub=room.localParticipant.getTrackPublication(LivekitClient.Track.Source.Camera);if(pub&&pub.track){const v=pub.track.attach();v.autoplay=true;v.muted=true;v.playsInline=true;$('selfVideo').replaceWith(v);v.id='selfVideo'}else $('pip').classList.add('off')}}
-async function shareScreen(){if(room){try{await room.localParticipant.setScreenShareEnabled(true);const pub=room.localParticipant.getTrackPublication(LivekitClient.Track.Source.ScreenShare);if(pub&&pub.track)showLocalScreen(pub.track);$('screenBtn').textContent='Écran partagé'}catch(e){message('globalMsg','Partage d’écran refusé ou non pris en charge par ce navigateur. Essaie avec Chrome et autorise la capture d’écran.','error')}}}
+function attachSelfCamera(){
+  if(!room)return;
+  const pub=room.localParticipant.getTrackPublication(LivekitClient.Track.Source.Camera);
+  if(!pub||!pub.track){$('pip').classList.add('off');return}
+  const old=$('selfVideo');
+  const video=pub.track.attach();
+  video.id='selfVideo';
+  video.autoplay=true;
+  video.muted=true;
+  video.playsInline=true;
+  video.setAttribute('playsinline','');
+  video.style.width='100%';
+  video.style.height='100%';
+  video.style.objectFit='cover';
+  if(old&&old!==video)old.replaceWith(video);
+  $('pip').classList.remove('off');
+  const playPromise=video.play();
+  if(playPromise&&playPromise.catch)playPromise.catch(()=>{});
+}
+async function toggleCam(){
+  if(!room)return;
+  try{
+    localCam=!localCam;
+    await room.localParticipant.setCameraEnabled(localCam);
+    $('camBtn').textContent=localCam?'Couper la caméra':'Activer la caméra';
+    if(localCam)attachSelfCamera();else $('pip').classList.add('off');
+  }catch(err){
+    localCam=!localCam;
+    message('globalMsg','Impossible d’activer la caméra. Vérifie l’autorisation de la caméra dans Chrome et réessaie.','error');
+  }
+}
+async function shareScreen(){
+  if(!room)return;
+  if(!navigator.mediaDevices||typeof navigator.mediaDevices.getDisplayMedia!=='function'){
+    message('globalMsg','Ce navigateur Android ne propose pas le partage d’écran. Ouvre EtaChop Live directement dans Google Chrome à jour, puis réessaie.','error');
+    return;
+  }
+  try{
+    await room.localParticipant.setScreenShareEnabled(true);
+    const pub=room.localParticipant.getTrackPublication(LivekitClient.Track.Source.ScreenShare);
+    if(pub&&pub.track)showLocalScreen(pub.track);
+    $('screenBtn').textContent='Écran partagé';
+    message('globalMsg','Partage d’écran activé.','success');
+  }catch(e){
+    message('globalMsg','Le partage a été refusé ou interrompu. Dans Chrome, autorise la capture d’écran si Android le demande, puis réessaie. Détail : '+(e.message||'indisponible'),'error');
+  }
+}
 async function stopScreenShare(){if(room){try{await room.localParticipant.setScreenShareEnabled(false)}catch(e){}hideRemoteScreen();$('screenBtn').textContent='Partager l’écran'}}
 function showLocalScreen(track){const v=track.attach();v.id='screenStage';v.autoplay=true;v.playsInline=true;$('screenStage').replaceWith(v);v.id='screenStage';v.classList.remove('hidden');$('slideCanvas').classList.add('hidden');$('stageHint').classList.add('hidden')}
 function showRemoteScreen(track){const v=track.attach();v.id='screenStage';v.autoplay=true;v.playsInline=true;$('screenStage').replaceWith(v);v.id='screenStage';v.classList.remove('hidden');$('slideCanvas').classList.add('hidden');$('stageHint').classList.add('hidden')}
@@ -193,11 +253,100 @@ function hideRemoteScreen(){const v=$('screenStage');if(v){v.classList.add('hidd
 function togglePip(){$('pip').classList.toggle('off')}
 // PiP draggable with pointer events, including touch screens.
 (()=>{const pip=$('pip'),stage=$('stage');let drag=false,dx=0,dy=0;pip.addEventListener('pointerdown',e=>{drag=true;const r=pip.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;pip.setPointerCapture(e.pointerId)});pip.addEventListener('pointermove',e=>{if(!drag)return;const r=stage.getBoundingClientRect();let x=e.clientX-r.left-dx,y=e.clientY-r.top-dy;x=Math.max(0,Math.min(x,r.width-pip.offsetWidth));y=Math.max(0,Math.min(y,r.height-pip.offsetHeight));pip.style.left=x+'px';pip.style.top=y+'px';pip.style.right='auto';pip.style.bottom='auto'});pip.addEventListener('pointerup',()=>drag=false);pip.addEventListener('pointercancel',()=>drag=false)})();
-async function loadPresentation(ev){const files=[...ev.target.files||[]];if(!files.length)return;slides=[];pdfDoc=null;for(const f of files){if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){try{if(!window.pdfjsLib)throw Error('Lecteur PDF indisponible');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const buf=await f.arrayBuffer();pdfDoc=await pdfjsLib.getDocument({data:buf}).promise;for(let n=1;n<=pdfDoc.numPages;n++)slides.push({kind:'pdf',page:n})}catch(err){message('globalMsg','Impossible de lire ce PDF : '+err.message,'error')}}else if(f.type.startsWith('image/')){const url=URL.createObjectURL(f);slides.push({kind:'image',url,name:f.name})}}
-slideIndex=0;if(slides.length){$('slideControls').classList.remove('hidden');$('screenStage').classList.add('hidden');$('stageHint').classList.add('hidden');await renderSlide()}else message('globalMsg','Aucun fichier image ou PDF exploitable. Pour PowerPoint, exporte le fichier en PDF avant import.','error')}
-async function renderSlide(){const s=slides[slideIndex],canvas=$('slideCanvas');canvas.classList.remove('hidden');$('screenStage').classList.add('hidden');$('stageHint').classList.add('hidden');if(s.kind==='image'){const img=new Image();img.onload=()=>{canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);canvas.getContext('2d').drawImage(img,0,0)};img.src=s.url}else if(s.kind==='pdf'){const page=await pdfDoc.getPage(s.page);const vp=page.getViewport({scale:1.5});canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise}$('slideCount').textContent='Diapositive '+(slideIndex+1)+' / '+slides.length}
+async function loadPresentation(ev){
+  const files=[...ev.target.files||[]];
+  if(!files.length)return;
+  slides.forEach(s=>{if(s.url)URL.revokeObjectURL(s.url)});
+  slides=[];pdfDoc=null;slideIndex=0;
+  for(const f of files){
+    if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){
+      try{
+        if(!window.pdfjsLib)throw Error('Lecteur PDF indisponible');
+        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const buf=await f.arrayBuffer();
+        pdfDoc=await pdfjsLib.getDocument({data:buf}).promise;
+        for(let n=1;n<=pdfDoc.numPages;n++)slides.push({kind:'pdf',page:n});
+      }catch(err){message('globalMsg','Impossible de lire ce PDF : '+err.message,'error')}
+    }else if(f.type.startsWith('image/')){
+      const url=URL.createObjectURL(f);
+      slides.push({kind:'image',url,name:f.name});
+    }
+  }
+  if(slides.length){
+    $('slideControls').classList.remove('hidden');
+    $('screenStage').classList.add('hidden');
+    $('stageHint').classList.add('hidden');
+    await renderSlide();
+  }else message('globalMsg','Aucun fichier image ou PDF exploitable. Pour PowerPoint, exporte le fichier en PDF avant import.','error');
+  ev.target.value='';
+}
+async function ensureSlideBroadcast(){
+  if(!room||slidePublication)return;
+  const canvas=$('slideCanvas');
+  if(typeof canvas.captureStream!=='function'){
+    message('globalMsg','Le diaporama est visible sur cet appareil, mais ce navigateur ne permet pas de le diffuser aux participants.','error');
+    return;
+  }
+  try{
+    const existing=room.localParticipant.getTrackPublication(LivekitClient.Track.Source.ScreenShare);
+    if(existing&&existing.track){
+      await room.localParticipant.unpublishTrack(existing.track);
+    }
+    slideStream=canvas.captureStream(12);
+    const videoTrack=slideStream.getVideoTracks()[0];
+    if(!videoTrack)throw Error('Flux du diaporama indisponible');
+    slidePublication=await room.localParticipant.publishTrack(videoTrack,{
+      source:LivekitClient.Track.Source.ScreenShare,
+      name:'EtaChop - Diaporama'
+    });
+    message('globalMsg','Diaporama partagé avec les participants. Utilise Précédent et Suivant pour avancer ensemble.','success');
+  }catch(err){
+    slidePublication=null;
+    if(slideStream)slideStream.getTracks().forEach(t=>t.stop());
+    slideStream=null;
+    message('globalMsg','Le diaporama est affiché ici, mais sa diffusion a échoué : '+(err.message||'erreur inconnue'),'error');
+  }
+}
+async function renderSlide(){
+  const s=slides[slideIndex],canvas=$('slideCanvas');
+  canvas.classList.remove('hidden');
+  $('screenStage').classList.add('hidden');
+  $('stageHint').classList.add('hidden');
+  if(s.kind==='image'){
+    await new Promise((resolve,reject)=>{
+      const img=new Image();
+      img.onload=()=>{
+        canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+        const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0);resolve();
+      };
+      img.onerror=()=>reject(Error('Image illisible'));
+      img.src=s.url;
+    });
+  }else if(s.kind==='pdf'){
+    const page=await pdfDoc.getPage(s.page);
+    const vp=page.getViewport({scale:1.5});
+    canvas.width=vp.width;canvas.height=vp.height;
+    await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+  }
+  $('slideCount').textContent='Diapositive '+(slideIndex+1)+' / '+slides.length;
+  await ensureSlideBroadcast();
+}
 function previousSlide(){if(slideIndex>0){slideIndex--;renderSlide()}}function nextSlide(){if(slideIndex<slides.length-1){slideIndex++;renderSlide()}}
-async function leaveRoom(){if(room){await room.disconnect();room=null}$('videos').replaceChildren();$('liveRoom').classList.add('hidden');$('slideControls').classList.add('hidden');slides.forEach(s=>{if(s.url)URL.revokeObjectURL(s.url)});slides=[];hideRemoteScreen()}
+async function leaveRoom(){
+  if(room){
+    try{if(slidePublication)await room.localParticipant.unpublishTrack(slidePublication.track)}catch(e){}
+    try{await room.disconnect()}catch(e){}
+    room=null;
+  }
+  if(slideStream)slideStream.getTracks().forEach(t=>t.stop());
+  slideStream=null;slidePublication=null;
+  $('videos').replaceChildren();
+  $('liveRoom').classList.add('hidden');
+  $('slideControls').classList.add('hidden');
+  slides.forEach(s=>{if(s.url)URL.revokeObjectURL(s.url)});
+  slides=[];hideRemoteScreen();
+}
 if(!session||!session.access_token)message('globalMsg','Connecte-toi à EtaChop pour créer un événement ou t’inscrire.','error');
 loadPublic();
 </script>
