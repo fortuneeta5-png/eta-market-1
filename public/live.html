@@ -55,7 +55,7 @@ button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:
     <button data-tab="mine" onclick="tab('mine')">Mes événements</button>
     <button data-tab="create" onclick="tab('create')">Créer un Live</button>
   </div>
-  <section class="section active" id="events"><div id="publicList" class="grid"><div class="empty">Chargement…</div></div></section>
+  <section class="section active" id="events"><div class="notice">Tu as reçu un lien d’invitation ? Connecte-toi à EtaChop, ouvre le lien, puis appuie sur « S’inscrire et rejoindre » pour entrer dans la conférence.</div><div id="publicList" class="grid"><div class="empty">Chargement…</div></div></section>
   <section class="section" id="mine"><div id="mineList" class="grid"><div class="empty">Chargement…</div></div></section>
   <section class="section" id="create">
     <div class="card">
@@ -133,20 +133,62 @@ function tab(name){
   if(name==='events')loadPublic();if(name==='mine')loadMine();
 }
 function date(v){return new Date(v).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}
+function invitationUrl(e){
+  const u=new URL(location.href);
+  u.search='';
+  u.hash='';
+  u.searchParams.set('event',e.id);
+  return u.toString();
+}
+async function copyInvitation(e){
+  const url=invitationUrl(e);
+  try{
+    if(navigator.share){await navigator.share({title:'Invitation EtaChop Live',text:'Rejoins ma conférence EtaChop Live : '+e.title,url});}
+    else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);message('globalMsg','Lien d’invitation copié. Envoie-le à ton deuxième téléphone.','success');}
+    else {window.prompt('Copie ce lien d’invitation :',url);}
+  }catch(err){
+    if(err&&err.name!=='AbortError'){
+      try{window.prompt('Copie ce lien d’invitation :',url)}catch(e){}
+    }
+  }
+}
 function eventCard(e,owner){
-  const d=document.createElement('article');d.className='card';
+  const d=document.createElement('article');d.className='card';d.id='event-'+e.id;
   const pill=document.createElement('span');pill.className='pill';pill.textContent=e.access_type==='paid'?'Payant':'Gratuit';
   const h=document.createElement('h3');h.textContent=e.title;
   const m=document.createElement('div');m.className='meta';m.textContent=(e.event_type||'Live')+' · '+date(e.starts_at)+' · '+(e.audience_mode==='webinar'?'Webinaire':'Interactif');
   const a=document.createElement('div');a.className='actions';
-  const b=document.createElement('button');b.className=owner?'primary':'soft';b.textContent=owner?'Rejoindre':'S’inscrire';
-  b.disabled=!owner&&e.access_type==='paid';b.onclick=()=>owner?join(e):register(e);
-  a.appendChild(b);d.append(pill,h,m,a);return d;
+  const b=document.createElement('button');b.className=owner?'primary':'soft';b.textContent=owner?'Rejoindre':(e.access_type==='paid'?'Inscription payante indisponible':'S’inscrire et rejoindre');
+  b.disabled=!owner&&e.access_type==='paid';b.onclick=()=>owner?join(e):registerAndJoin(e);
+  a.appendChild(b);
+  if(owner){
+    const invite=document.createElement('button');invite.className='soft';invite.textContent='Inviter des participants';invite.onclick=()=>copyInvitation(e);a.appendChild(invite);
+  }
+  d.append(pill,h,m,a);return d;
+}
+async function registerAndJoin(e){
+  try{
+    const result=await call('register-free',{event_id:e.id});
+    if(result.waitlisted){alert(result.message||'Tu es sur la liste d’attente.');return}
+    await join(e);
+  }catch(err){
+    // A participant who has already registered can still try to enter the room.
+    try{await join(e)}catch(joinErr){alert(joinErr.message||err.message)}
+  }
 }
 async function loadPublic(){
   const root=$('publicList');root.innerHTML='<div class="empty">Chargement…</div>';
-  try{const j=await call('list-public',{});root.replaceChildren(...(j.events||[]).map(e=>eventCard(e,false)));if(!j.events||!j.events.length)root.innerHTML='<div class="empty">Aucun événement public pour le moment.</div>'}
-  catch(e){root.innerHTML='<div class="empty"></div>';root.firstChild.textContent=e.message}
+  try{
+    const j=await call('list-public',{});
+    root.replaceChildren(...(j.events||[]).map(e=>eventCard(e,false)));
+    if(!j.events||!j.events.length){root.innerHTML='<div class="empty">Aucun événement public pour le moment.</div>';return}
+    const wanted=new URLSearchParams(location.search).get('event');
+    if(wanted){
+      const card=document.getElementById('event-'+wanted);
+      if(card){card.style.outline='3px solid #e63946';card.scrollIntoView({behavior:'smooth',block:'center'});}
+      else message('globalMsg','Cet événement n’est pas public, n’est plus disponible ou tu n’as pas accès à cette invitation.','error');
+    }
+  }catch(e){root.innerHTML='<div class="empty"></div>';root.firstChild.textContent=e.message}
 }
 async function loadMine(){
   const root=$('mineList');root.innerHTML='<div class="empty">Chargement…</div>';
@@ -207,35 +249,40 @@ async function toggleCam(){
   catch(err){localCam=!localCam;message('globalMsg','Impossible d’activer la caméra. Vérifie les autorisations caméra du navigateur.','error')}
 }
 async function shareScreen(){
-  if(!room)return;
-  if(!navigator.mediaDevices||typeof navigator.mediaDevices.getDisplayMedia!=='function'){
-    message('globalMsg','Le navigateur ne propose pas la capture d’écran. Essaie Google Chrome à jour, ouvert directement (pas dans un navigateur intégré).','error');return;
+  if(!room){message('globalMsg','Rejoins d’abord la conférence.','error');return}
+  const md=navigator.mediaDevices;
+  if(!md||typeof md.getDisplayMedia!=='function'){
+    message('globalMsg','Ce navigateur ne fournit pas la capture d’écran Web (getDisplayMedia). Sur téléphone Android, le partage d’écran peut être indisponible dans le navigateur. Pour partager tout l’écran, utilise EtaChop Live sur un ordinateur ou une application Android native. Tu peux utiliser « Ajouter un diaporama » pour présenter un PDF ou des images.','error');
+    return;
   }
   try{
-    const stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false});
-    const track=stream.getVideoTracks()[0];
-    if(!track)throw Error('Aucune piste vidéo de partage reçue.');
-    screenTrack=track;
-    track.addEventListener('ended',()=>{stopScreenShare()},{once:true});
-    await room.localParticipant.publishTrack(track,{source:LivekitClient.Track.Source.ScreenShare,name:'EtaChop - Écran'});
-    showLocalScreen(track);
+    $('screenBtn').disabled=true;
+    $('screenBtn').textContent='Activation…';
+    // LiveKit handles capture, track creation and publication.
+    const publication=await room.localParticipant.setScreenShareEnabled(true,{audio:false,video:true});
+    const pub=publication||room.localParticipant.getTrackPublication(LivekitClient.Track.Source.ScreenShare);
+    if(!pub||!pub.track)throw Error('Le navigateur n’a pas fourni de piste de partage.');
+    screenTrack=pub.track.mediaStreamTrack||pub.track;
+    showLocalScreen(pub.track);
     $('screenBtn').textContent='Écran partagé';
-    message('globalMsg','Ton écran est maintenant partagé avec les participants.','success');
+    message('globalMsg','Partage d’écran activé et envoyé aux participants.','success');
   }catch(e){
     const n=e&&e.name||'';
-    let hint='Le partage a échoué.';
-    if(n==='NotAllowedError')hint='Tu as refusé la capture. Autorise le partage d’écran dans la fenêtre Android/Chrome.';
-    else if(n==='NotFoundError')hint='Aucun écran disponible pour le partage.';
-    else if(n==='NotSupportedError'||n==='TypeError')hint='Cette version du navigateur ne prend pas en charge le partage d’écran.';
-    message('globalMsg',hint+' Détail : '+(e.message||n||'erreur inconnue'),'error');
-  }
+    let hint='LiveKit n’a pas réussi à démarrer le partage.';
+    if(n==='NotAllowedError'||n==='PermissionDeniedError')hint='La capture a été refusée. Autorise le partage d’écran dans la fenêtre du navigateur.';
+    else if(n==='NotFoundError')hint='Aucun écran ou onglet disponible à capturer.';
+    else if(n==='NotSupportedError'||n==='TypeError')hint='Cette version du navigateur ne prend pas en charge la capture d’écran.';
+    message('globalMsg',hint+' '+(e.message||n||''),'error');
+    $('screenBtn').textContent='Partager l’écran';
+  }finally{$('screenBtn').disabled=false}
 }
 async function stopScreenShare(){
-  if(room&&screenTrack){
-    try{const pub=room.localParticipant.getTrackPublication(LivekitClient.Track.Source.ScreenShare);if(pub)await room.localParticipant.unpublishTrack(screenTrack)}catch(e){}
-    try{screenTrack.stop()}catch(e){}
+  if(room){
+    try{await room.localParticipant.setScreenShareEnabled(false)}catch(e){}
   }
-  screenTrack=null;hideRemoteScreen();$('screenBtn').textContent='Partager l’écran';
+  screenTrack=null;
+  hideRemoteScreen();
+  $('screenBtn').textContent='Partager l’écran';
 }
 function showLocalScreen(track){const v=track.attach();v.id='screenStage';v.autoplay=true;v.playsInline=true;$('screenStage').replaceWith(v);v.id='screenStage';v.classList.remove('hidden');$('slideCanvas').classList.add('hidden');$('stageHint').classList.add('hidden')}
 function showRemoteScreen(track){const v=track.attach();v.id='screenStage';v.autoplay=true;v.playsInline=true;$('screenStage').replaceWith(v);v.id='screenStage';v.classList.remove('hidden');$('slideCanvas').classList.add('hidden');$('stageHint').classList.add('hidden')}
@@ -292,7 +339,7 @@ async function broadcastSlideCanvas(){
 }
 function previousSlide(){if(slideIndex>0){slideIndex--;renderSlide()}}function nextSlide(){if(slideIndex<slides.length-1){slideIndex++;renderSlide()}}
 async function leaveRoom(){
-  if(room){try{if(slidePublication)await room.localParticipant.unpublishTrack(slidePublication.track)}catch(e){}try{if(screenTrack)await room.localParticipant.unpublishTrack(screenTrack)}catch(e){}await room.disconnect();room=null}
+  if(room){try{if(slidePublication)await room.localParticipant.unpublishTrack(slidePublication.track)}catch(e){}try{await room.localParticipant.setScreenShareEnabled(false)}catch(e){}await room.disconnect();room=null}
   if(slideStream)slideStream.getTracks().forEach(t=>t.stop());slideStream=null;slidePublication=null;screenTrack=null;
   $('videos').replaceChildren();$('liveRoom').classList.add('hidden');$('slideControls').classList.add('hidden');
   slides.forEach(s=>{if(s.url)URL.revokeObjectURL(s.url)});slides=[];hideRemoteScreen();
