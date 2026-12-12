@@ -555,11 +555,28 @@
     <button class="nav-item active" data-tab="home" onclick="goToTab('home')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Accueil</button>
     <button class="nav-item" data-tab="sales" onclick="goToTab('sales')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14H4V5a1 1 0 0 1 1-1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Ventes</button>
     <button class="nav-item" data-tab="analytics" onclick="goToTab('analytics')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7"/></svg></span>Statistiques</button>
+    <button class="nav-item" data-tab="live" onclick="goToTab('live')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m10 10 5 2.5-5 2.5zM8 3h8"/></svg></span>EtaChop Live</button>
     <button class="nav-item" data-tab="products" onclick="goToTab('products')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9"/></svg></span>Produits</button>
     <button class="nav-item" data-tab="menu" onclick="goToTab('menu')"><span class="nav-icon">☷</span>Ma boutique &amp; outils</button>
     <div class="sidebar-bottom"><div class="sidebar-caption">Compte</div><button class="nav-item" onclick="logout()"><span class="nav-icon">↪</span>Déconnexion</button></div>
   </aside>
   <div class="wrap">
+    <section class="tab-panel" data-tab="live" id="etaLivePanel">
+      <div class="greeting-block"><h2>EtaChop Live</h2><p>Crée et gère tes conférences, formations et ateliers en direct.</p></div>
+      <div class="eta-live-toolbar"><button class="btn btn-primary" type="button" onclick="etaShowLiveForm()">+ Créer un événement</button><button class="btn btn-ghost" type="button" onclick="etaLoadSellerLives()">Actualiser</button></div>
+      <div class="panel" id="etaLiveCreate" hidden><div class="panel-head"><h3>Nouvel événement</h3></div><div class="panel-body eta-live-form">
+        <label>Titre de l'événement<input id="etaLiveTitle" maxlength="180" placeholder="Ex. Formation marketing digital"></label>
+        <label>Description<textarea id="etaLiveDescription" rows="3" placeholder="Présente ton événement"></textarea></label>
+        <div class="eta-live-two"><label>Type<select id="etaLiveType"><option value="training">Formation</option><option value="webinar">Webinaire</option><option value="workshop">Atelier</option><option value="consultation">Consultation</option></select></label><label>Accès<select id="etaLiveAccess" onchange="document.getElementById('etaLivePriceWrap').hidden=this.value!=='paid'"><option value="free">Gratuit</option><option value="paid">Payant</option></select></label></div>
+        <label id="etaLivePriceWrap" hidden>Prix (devise de ta boutique)<input id="etaLivePrice" type="number" min="200" step="1" placeholder="Ex. 5000"></label>
+        <div class="eta-live-two"><label>Date et heure de début<input id="etaLiveStart" type="datetime-local"></label><label>Date et heure de fin<input id="etaLiveEnd" type="datetime-local"></label></div>
+        <div class="eta-live-two"><label>Capacité<input id="etaLiveCapacity" type="number" min="1" placeholder="Illimitée"></label><label>Visibilité<select id="etaLiveVisibility"><option value="public">Publique</option><option value="unlisted">Non répertoriée</option><option value="private">Privée</option></select></label></div>
+        <label class="eta-live-check"><input id="etaLiveRecording" type="checkbox" checked> Autoriser l'enregistrement</label>
+        <div class="eta-live-actions"><button class="btn btn-ghost" type="button" onclick="etaShowLiveForm(false)">Annuler</button><button class="btn btn-primary" id="etaLiveSave" type="button" onclick="etaCreateSellerLive()">Créer l'événement</button></div><p id="etaLiveMessage" role="status"></p>
+      </div></div>
+      <div class="panel"><div class="panel-head"><h3>Mes événements</h3></div><div class="panel-body" id="etaLiveList"><div class="empty">Chargement des événements…</div></div></div>
+    </section>
+
 
     <!-- ONGLET ACCUEIL -->
     <div class="tab-panel active" data-tab="home">
@@ -2198,6 +2215,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
     document.querySelectorAll(`.tab-panel[data-tab="${tabName}"]`).forEach(el => el.classList.add('active'));
     document.querySelectorAll('.nav-item[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab === tabName));
+    if(tabName === 'live') etaLoadSellerLives();
     if(tabName === 'menu') document.querySelectorAll('.menu-content').forEach(el=>el.classList.remove('menu-content-active'));
     if(tabName === 'analytics') { if(typeof window.etaLoadAnalytics==='function') window.etaLoadAnalytics(); }
     if(tabName === 'sales' && typeof window.etaOpenSales==='function') { window.etaOpenSales(); }
@@ -3401,6 +3419,36 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     if(sandbox)sandbox.textContent=ETA_API_FUNCTION;
   }
 
+  // ---------- EtaChop Live vendeur (API existante) ----------
+  const ETA_LIVE_API = `${SUPABASE_URL}/functions/v1/live-api`;
+  async function etaLiveRequest(action, payload={}){
+    const token=session?.access_token; if(!token) throw new Error('Session vendeur expirée. Reconnecte-toi.');
+    const r=await fetch(ETA_LIVE_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${token}`},body:JSON.stringify({action,...payload})});
+    const d=await r.json().catch(()=>({error:'Réponse serveur invalide'})); if(!r.ok) throw new Error(d.error||'Une erreur est survenue.'); return d;
+  }
+  function etaShowLiveForm(show=true){const el=document.getElementById('etaLiveCreate');if(el)el.hidden=!show;}
+  function etaDateLabel(v){try{return new Date(v).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});}catch{return v||'';}}
+  async function etaLoadSellerLives(){
+    const box=document.getElementById('etaLiveList');if(!box)return;box.innerHTML='<div class="empty">Chargement…</div>';
+    try{const d=await etaLiveRequest('list-mine');const events=d.events||[];if(!events.length){box.innerHTML='<div class="empty">Tu n’as pas encore créé d’événement Live.</div>';return;}
+      box.innerHTML=events.map(e=>`<div class="eta-live-event"><div><h4>${etaEscapeHtml(e.title||'Événement sans titre')}</h4><p>${etaDateLabel(e.starts_at)} · ${e.access_type==='paid'?'Payant':'Gratuit'} · ${etaEscapeHtml(e.status||'')}</p></div><div><span class="status-tag ${e.status==='live'?'paid':''}">${etaEscapeHtml(e.status||'')}</span>${e.access_type==='paid'&&e.product_id?`<a class="btn btn-ghost" href="/store.html?p=${encodeURIComponent(e.product_id)}" target="_blank" rel="noopener">Voir le produit</a>`:''}<a class="btn btn-primary" href="/live.html?event=${encodeURIComponent(e.id)}" target="_blank" rel="noopener">Ouvrir le Live</a></div></div>`).join('');
+    }catch(e){box.innerHTML=`<div class="empty">${etaEscapeHtml(e.message)}</div>`;}
+  }
+  function etaEscapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  async function etaCreateSellerLive(){
+    const msg=document.getElementById('etaLiveMessage'),btn=document.getElementById('etaLiveSave');
+    const val=id=>document.getElementById(id)?.value||'';
+    const start=new Date(val('etaLiveStart')),end=new Date(val('etaLiveEnd'));
+    const access=val('etaLiveAccess');const price=Number(val('etaLivePrice')||0);
+    if(val('etaLiveTitle').trim().length<3){msg.textContent='Indique un titre de 3 caractères minimum.';return;}
+    if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start){msg.textContent='Vérifie les dates de début et de fin.';return;}
+    if(access==='paid'&&(!Number.isInteger(price)||price<200)){msg.textContent='Le prix minimum est de 200 dans la devise de ta boutique.';return;}
+    btn.disabled=true;btn.textContent='Création…';msg.textContent='';
+    try{await etaLiveRequest('create-event',{title:val('etaLiveTitle').trim(),description:val('etaLiveDescription').trim(),event_type:val('etaLiveType'),access_type:access,price_amount:access==='paid'?price:0,starts_at:start.toISOString(),ends_at:end.toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Brazzaville',capacity:val('etaLiveCapacity')?Number(val('etaLiveCapacity')):null,audience_mode:'interactive',visibility:val('etaLiveVisibility'),recording_enabled:document.getElementById('etaLiveRecording').checked,publish:true});
+      msg.style.color='#087443';msg.textContent='Événement créé avec succès.';['etaLiveTitle','etaLiveDescription','etaLivePrice','etaLiveStart','etaLiveEnd','etaLiveCapacity'].forEach(id=>document.getElementById(id).value='');etaShowLiveForm(false);await etaLoadSellerLives();
+    }catch(e){msg.style.color='#b42332';msg.textContent=e.message;}finally{btn.disabled=false;btn.textContent='Créer l’événement';}
+  }
+
   // ---------- Init ----------
   // Les liens de la page d'accueil transmettent ?auth=login ou ?auth=signup.
   // Une demande explicite de connexion affiche toujours le formulaire de connexion.
@@ -3692,6 +3740,32 @@ if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
   #dashboard .bottom-nav { display:flex !important; }
 }
 
+
+/* EtaChop dashboard: layout correction across desktop-mode mobile browsers */
+#dashboard{width:100%;min-width:0;overflow-x:hidden;box-sizing:border-box}
+#dashboard *,#dashboard *::before,#dashboard *::after{box-sizing:border-box}
+#dashboard .dash-sidebar{width:248px}
+#dashboard .wrap{display:block;width:calc(100% - 248px)!important;max-width:none!important;margin-left:248px!important;margin-right:0!important;min-width:0;padding-left:clamp(18px,3vw,46px);padding-right:clamp(18px,3vw,46px)}
+#dashboard .tab-panel{width:100%;min-width:0}
+#dashboard .tab-panel:not(.active){display:none!important}
+#dashboard .tab-panel.active{display:block!important}
+#dashboard .panel,#dashboard .stats-grid,#dashboard .quick-actions{min-width:0;max-width:100%}
+#dashboard .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#dashboard .sales-layout,#dashboard .sales-grid,#dashboard .sales-content{min-width:0;max-width:100%}
+#dashboard .eta-live-toolbar,#dashboard .eta-live-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#dashboard .eta-live-form{display:grid;gap:14px}
+#dashboard .eta-live-form label{display:grid;gap:7px;font-size:12px;font-weight:600;color:#4b5563}
+#dashboard .eta-live-form input:not([type=checkbox]),#dashboard .eta-live-form textarea,#dashboard .eta-live-form select{width:100%;min-width:0;padding:12px;border:1px solid #e1e7e5;border-radius:10px;background:#fff;color:#171923;font:inherit}
+#dashboard .eta-live-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#dashboard .eta-live-check{display:flex;align-items:center;gap:9px}
+#dashboard .eta-live-check input{width:18px;height:18px}
+#dashboard .eta-live-event{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #edf0ef}
+#dashboard .eta-live-event:last-child{border-bottom:0}
+#dashboard .eta-live-event h4{margin:0 0 5px;font-size:14px}
+#dashboard .eta-live-event p{margin:0;color:#89918f;font-size:12px}
+#dashboard #etaLiveMessage{font-size:12px;color:#b42332;margin:0}
+@media(max-width:767px){#dashboard .dash-sidebar{display:none}#dashboard .wrap{width:100%!important;margin:0!important;padding:20px 15px calc(90px + env(safe-area-inset-bottom))!important}#dashboard .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard .eta-live-two{grid-template-columns:1fr}}
+@media(min-width:768px) and (max-width:1100px){#dashboard .dash-sidebar{width:210px}#dashboard .wrap{width:calc(100% - 210px)!important;margin-left:210px!important;padding-left:20px;padding-right:20px}}
 </style>
 <div class="eta-dialog-backdrop" id="etaDialogBackdrop" aria-hidden="true"><section class="eta-dialog-card" role="dialog" aria-modal="true" aria-labelledby="etaDialogTitle">
 <div class="eta-dialog-mark"></div><h3 class="eta-dialog-title" id="etaDialogTitle">EtaChop</h3><p class="eta-dialog-message" id="etaDialogMessage"></p>
