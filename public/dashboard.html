@@ -2200,6 +2200,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     document.querySelectorAll('.nav-item[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab === tabName));
     if(tabName === 'menu') document.querySelectorAll('.menu-content').forEach(el=>el.classList.remove('menu-content-active'));
     if(tabName === 'analytics') { if(typeof window.etaLoadAnalytics==='function') window.etaLoadAnalytics(); }
+    if(tabName === 'sales' && typeof window.etaOpenSales==='function') { window.etaOpenSales(); }
     if(tabName === 'settings') { initEtaDeveloperPanel(); showDeveloperSection('keys', document.querySelector('.developer-tile')); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -3603,6 +3604,94 @@ if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 .eta-cal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:13px}.eta-cal-actions button{border-radius:9px;padding:9px 13px;font:600 11px Poppins,sans-serif;border:1px solid #e5eae7;background:#fff;color:#5b665f}.eta-cal-actions .apply{background:#e63946;border-color:#e63946;color:#fff}
 @media(max-width:480px){.eta-calendar{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 28px));z-index:2147483602}.eta-cal-day{height:38px}}
 
+
+/* === EtaChop : correctif de largeur ordinateur et navigation === */
+@media (min-width: 768px) {
+  html, body { width:100%; min-width:0; }
+  body { padding-bottom:0 !important; }
+  #dashboard { width:100%; min-height:100vh; overflow-x:clip; }
+  #dashboard > header {
+    width:100%; min-width:0; left:0; right:0;
+    display:flex; flex-wrap:nowrap;
+  }
+  #dashboard .dash-sidebar {
+    width:248px !important;
+    min-width:248px;
+    top:68px; bottom:0; left:0;
+    overflow-y:auto; overflow-x:hidden;
+  }
+  #dashboard .wrap {
+    display:block !important;
+    width:calc(100% - 248px) !important;
+    max-width:none !important;
+    min-width:0 !important;
+    margin:0 0 0 248px !important;
+    padding:30px clamp(24px, 3vw, 52px) 72px !important;
+  }
+  #dashboard .wrap > .tab-panel,
+  #dashboard .wrap > section,
+  #dashboard .wrap .panel,
+  #dashboard .wrap .store-banner,
+  #dashboard .wrap .dashboard-welcome {
+    width:100%;
+    max-width:none;
+    min-width:0;
+  }
+  #dashboard .stats-grid,
+  #dashboard .analytics-kpis,
+  #dashboard .eta-kpis {
+    width:100%;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  #dashboard .quick-actions { width:100%; }
+  #dashboard .quick-actions > * { min-width:0; }
+  #dashboard .panel-body,
+  #dashboard .panel-head { min-width:0; }
+  #dashboard .table-scroll { max-width:100%; }
+  #dashboard .dash-sidebar .nav-item { min-height:42px; }
+  #dashboard .dash-sidebar .nav-item .nav-icon {
+    width:22px; min-width:22px; height:22px;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  #dashboard .dash-sidebar .nav-item .nav-icon svg {
+    width:19px; height:19px; display:block;
+    fill:none; stroke:currentColor; stroke-width:1.8;
+    stroke-linecap:round; stroke-linejoin:round;
+  }
+}
+@media (min-width: 1200px) {
+  #dashboard .dash-sidebar { width:260px !important; min-width:260px; }
+  #dashboard .wrap {
+    width:calc(100% - 260px) !important;
+    margin-left:260px !important;
+    padding-left:clamp(36px,4vw,68px) !important;
+    padding-right:clamp(36px,4vw,68px) !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 900px) {
+  #dashboard .dash-sidebar { width:210px !important; min-width:210px; }
+  #dashboard .wrap {
+    width:calc(100% - 210px) !important;
+    margin-left:210px !important;
+    padding:24px 20px 60px !important;
+  }
+  #dashboard .stats-grid,
+  #dashboard .analytics-kpis,
+  #dashboard .eta-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 767px) {
+  #dashboard .dash-sidebar { display:none !important; }
+  #dashboard .wrap {
+    display:block !important;
+    width:100% !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding-left:15px !important;
+    padding-right:15px !important;
+  }
+  #dashboard .bottom-nav { display:flex !important; }
+}
+
 </style>
 <div class="eta-dialog-backdrop" id="etaDialogBackdrop" aria-hidden="true"><section class="eta-dialog-card" role="dialog" aria-modal="true" aria-labelledby="etaDialogTitle">
 <div class="eta-dialog-mark"></div><h3 class="eta-dialog-title" id="etaDialogTitle">EtaChop</h3><p class="eta-dialog-message" id="etaDialogMessage"></p>
@@ -3701,15 +3790,55 @@ removeBulb(document);new MutationObserver(records=>records.forEach(r=>r.addedNod
  const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
  const chart=(data,color='#E9A900')=>{const w=900,h=230,p=34,vals=data.map(x=>Number(x.value)||0),max=Math.max(1,...vals),min=Math.min(0,...vals),span=max-min||1;const pts=vals.map((v,i)=>`${p+(data.length<2?0:i*(w-p*2)/(data.length-1))},${h-p-((v-min)/span)*(h-p*2)}`).join(' ');const area=`${p},${h-p} ${pts} ${w-p},${h-p}`;const step=Math.max(1,Math.ceil(data.length/14));return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Graphique journalier avec dates et valeurs" style="width:100%;height:auto;display:block"><defs><linearGradient id="etaArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".18"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${[0,1,2,3].map(i=>`<line x1="${p}" x2="${w-p}" y1="${p+i*(h-p*2)/3}" y2="${p+i*(h-p*2)/3}" stroke="#edf0ef"/>`).join('')}<polygon points="${area}" fill="url(#etaArea)"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${data.map((d,i)=>{const x=p+(data.length<2?0:i*(w-p*2)/(data.length-1));const y=h-p-((Number(d.value)-min)/span)*(h-p*2);return `<circle cx="${x}" cy="${y}" r="3.5" fill="${color}"><title>${safe(d.label)} : ${Number(d.value).toLocaleString('fr-FR')}</title></circle>`;}).join('')}${data.map((d,i)=>{if(i%step!==0&&i!==data.length-1)return '';const x=p+(data.length<2?0:i*(w-p*2)/(data.length-1));return `<text x="${x}" y="${h-8}" text-anchor="middle" fill="#89928e" font-size="10">${safe(d.label)}</text>`;}).join('')}</svg><div class="eta-chart-note">Chaque point correspond à une date précise. Appuie ou survole un point pour voir sa valeur.</div>`;};
  function addStyles(){if($('#etaAnalyticsStyles'))return;const st=document.createElement('style');st.id='etaAnalyticsStyles';st.textContent=`
- .nav-item[data-tab="balance"]{display:none!important}.eta-analytics-shell{padding:4px 0 28px}.eta-analytics-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}.eta-analytics-title h2{font-size:1.5rem;margin:0 0 5px}.eta-analytics-title p{font-size:.85rem;color:#7c8582;margin:0}.eta-subtabs{display:flex;gap:7px;overflow:auto;padding:4px 0 13px;margin-bottom:15px}.eta-subtabs button,.eta-pill{border:1px solid #e6e9e7;background:#fff;border-radius:999px;padding:9px 14px;font-family:inherit;font-weight:600;font-size:.78rem;white-space:nowrap;color:#59615e}.eta-subtabs button.active,.eta-pill.active{background:#152f27;color:#fff;border-color:#152f27}.eta-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}.eta-kpi{background:#fff;border:1px solid #e9eeeb;border-radius:15px;padding:15px;box-shadow:0 4px 16px #172b2208;min-width:0}.eta-kpi .ico{display:none}.eta-kpi strong{display:block;font-size:1.15rem;font-weight:800;overflow-wrap:anywhere;color:#172c25}.eta-kpi small{display:block;color:#818a86;font-size:.72rem;margin-top:5px}.eta-block{background:#fff;border:1px solid #e9eeeb;border-radius:16px;margin:14px 0;overflow:hidden}.eta-block-head{padding:16px 18px;border-bottom:1px solid #eff1ef;display:flex;justify-content:space-between;gap:12px;align-items:center}.eta-block-head h3{font-size:.98rem;margin:0}.eta-block-body{padding:16px 18px}.eta-chart-labels{display:flex;justify-content:space-between;color:#89928e;font-size:.68rem;margin:0 8px}.eta-data-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #f0f2f1;font-size:.82rem}.eta-data-row:last-child{border:0}.eta-data-row .grow{flex:1;min-width:0}.eta-data-row strong,.eta-data-row small{display:block}.eta-data-row small{color:#89928e;font-size:.72rem;margin-top:3px}.eta-data-row img,.eta-avatar{width:40px;height:40px;border-radius:11px;object-fit:cover;flex:none;background:#f0f3f1}.eta-avatar{display:grid;place-items:center;font-weight:800;color:#38584c}.eta-data-row .amount{text-align:right;font-weight:750;white-space:nowrap}.eta-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.eta-meter{height:8px;background:#eff2f0;border-radius:20px;overflow:hidden;margin-top:7px}.eta-meter i{display:block;height:100%;background:#e8ad14;border-radius:20px}.eta-filterbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.eta-search{width:100%;max-width:360px;border:1px solid #e2e7e4;border-radius:11px;padding:11px 13px;font:inherit}.eta-sale-row{width:100%;display:grid;grid-template-columns:48px minmax(110px,1.2fr) minmax(130px,1fr) auto;gap:12px;align-items:center;text-align:left;background:#fff;border:0;border-top:1px solid #eff1ef;padding:13px 15px;color:inherit;cursor:pointer}.eta-sale-row:hover{background:#fafcfb}.eta-sale-row img{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#f2f4f2}.eta-sale-row small{display:block;color:#89928e;font-size:.72rem;margin-top:4px}.eta-sale-price{text-align:right;font-weight:800;white-space:nowrap}.eta-pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px}.eta-pager button{border:1px solid #e5e9e6;background:#fff;border-radius:9px;padding:8px 12px}.eta-balance-strip{background:#17362c;color:#fff;border-radius:17px;padding:17px;margin-bottom:17px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.eta-balance-strip strong{display:block;font-size:1.5rem}.eta-withdraw{background:#d53240;border:0;border-radius:10px;padding:11px 17px;font-weight:800;color:#fff}.eta-balance-main{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:13px;font-size:1rem;letter-spacing:.1px}.eta-balance-main span{font-size:1.25rem}.eta-sales-actions{display:flex;flex-direction:column;gap:8px;min-width:150px}.eta-withdraw-secondary{background:#fff;color:#c52d39;border:1px solid #f0c6ca}.eta-balance-strip{background:#fff;color:#202923;border:1px solid #e8eeeb;box-shadow:0 3px 14px rgba(20,45,35,.035)}.eta-balance-strip small{color:#7b8581}.eta-balance-strip strong{color:#202923}.eta-status.failed{background:#f1eaff;color:#6941c6}.eta-status.abandoned{background:#eef0f1;color:#58616a}.eta-sale-row:focus-visible{outline:2px solid #d53240;outline-offset:-2px}.eta-status{font-size:.68rem;padding:5px 8px;border-radius:99px;background:#fff6d9;color:#8a6500;white-space:nowrap}.eta-status.paid{background:#e6f6ed;color:#167447}.eta-chart-note{font-size:.72rem;color:#89928e;margin-top:9px}.eta-detail-top{display:flex;gap:12px;align-items:center;margin:8px 0 14px}.eta-detail-top img{width:60px;height:60px;object-fit:cover;border-radius:12px}.eta-detail-total{background:#f6f8f6;border-radius:12px;padding:13px;margin:14px 0}.eta-empty{padding:25px;text-align:center;color:#89928e;font-size:.85rem}
- @media(max-width:700px){.eta-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.eta-kpi{padding:12px}.eta-kpi strong{font-size:1rem}.eta-split{grid-template-columns:1fr}.eta-sale-row{grid-template-columns:42px minmax(0,1fr) auto;gap:9px;padding:12px 10px}.eta-sale-row .sale-client{display:none}.eta-sale-row img{width:40px;height:40px}.eta-sale-price{font-size:.8rem}.eta-block-body{padding:13px}.eta-block-head{padding:14px}.eta-sales-actions{width:100%;min-width:0}.eta-balance-strip{align-items:stretch}}
+ .nav-item[data-tab="balance"]{display:flex!important}.eta-analytics-shell{padding:4px 0 28px}.eta-analytics-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}.eta-analytics-title h2{font-size:1.5rem;margin:0 0 5px}.eta-analytics-title p{font-size:.85rem;color:#7c8582;margin:0}.eta-subtabs{display:flex;gap:7px;overflow:auto;padding:4px 0 13px;margin-bottom:15px}.eta-subtabs button,.eta-pill{border:1px solid #e6e9e7;background:#fff;border-radius:999px;padding:9px 14px;font-family:inherit;font-weight:600;font-size:.78rem;white-space:nowrap;color:#59615e}.eta-subtabs button.active,.eta-pill.active{background:#152f27;color:#fff;border-color:#152f27}.eta-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}.eta-kpi{background:#fff;border:1px solid #e9eeeb;border-radius:15px;padding:15px;box-shadow:0 4px 16px #172b2208;min-width:0}.eta-kpi .ico{display:none}.eta-kpi strong{display:block;font-size:1.15rem;font-weight:800;overflow-wrap:anywhere;color:#172c25}.eta-kpi small{display:block;color:#818a86;font-size:.72rem;margin-top:5px}.eta-block{background:#fff;border:1px solid #e9eeeb;border-radius:16px;margin:14px 0;overflow:hidden}.eta-block-head{padding:16px 18px;border-bottom:1px solid #eff1ef;display:flex;justify-content:space-between;gap:12px;align-items:center}.eta-block-head h3{font-size:.98rem;margin:0}.eta-block-body{padding:16px 18px}.eta-chart-labels{display:flex;justify-content:space-between;color:#89928e;font-size:.68rem;margin:0 8px}.eta-data-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #f0f2f1;font-size:.82rem}.eta-data-row:last-child{border:0}.eta-data-row .grow{flex:1;min-width:0}.eta-data-row strong,.eta-data-row small{display:block}.eta-data-row small{color:#89928e;font-size:.72rem;margin-top:3px}.eta-data-row img,.eta-avatar{width:40px;height:40px;border-radius:11px;object-fit:cover;flex:none;background:#f0f3f1}.eta-avatar{display:grid;place-items:center;font-weight:800;color:#38584c}.eta-data-row .amount{text-align:right;font-weight:750;white-space:nowrap}.eta-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.eta-meter{height:8px;background:#eff2f0;border-radius:20px;overflow:hidden;margin-top:7px}.eta-meter i{display:block;height:100%;background:#e8ad14;border-radius:20px}.eta-filterbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.eta-search{width:100%;max-width:360px;border:1px solid #e2e7e4;border-radius:11px;padding:11px 13px;font:inherit}.eta-sale-row{width:100%;display:grid;grid-template-columns:48px minmax(110px,1.2fr) minmax(130px,1fr) auto;gap:12px;align-items:center;text-align:left;background:#fff;border:0;border-top:1px solid #eff1ef;padding:13px 15px;color:inherit;cursor:pointer}.eta-sale-row:hover{background:#fafcfb}.eta-sale-row img{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#f2f4f2}.eta-sale-row small{display:block;color:#89928e;font-size:.72rem;margin-top:4px}.eta-sale-price{text-align:right;font-weight:800;white-space:nowrap}.eta-pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px}.eta-pager button{border:1px solid #e5e9e6;background:#fff;border-radius:9px;padding:8px 12px}.eta-balance-strip{background:#17362c;color:#fff;border-radius:17px;padding:17px;margin-bottom:17px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.eta-balance-strip strong{display:block;font-size:1.5rem}.eta-withdraw{background:#d53240;border:0;border-radius:10px;padding:11px 17px;font-weight:800;color:#fff}.eta-balance-main{background:#c92d3a;color:#fff;width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:13px;font-size:1rem;letter-spacing:.1px}.eta-balance-main span{font-size:1.25rem}.eta-sales-actions{display:flex;flex-direction:column;gap:8px;min-width:150px}.eta-withdraw-secondary{background:#fff;color:#c52d39;border:1px solid #f0c6ca}.eta-balance-strip{background:#fff;color:#202923;border:1px solid #e8eeeb;box-shadow:0 3px 14px rgba(20,45,35,.035)}.eta-balance-strip small{color:#7b8581}.eta-balance-strip strong{color:#202923}.eta-status.failed{background:#f1eaff;color:#6941c6}.eta-status.abandoned{background:#eef0f1;color:#58616a}.eta-sale-row:focus-visible{outline:2px solid #d53240;outline-offset:-2px}.eta-status{font-size:.68rem;padding:5px 8px;border-radius:99px;background:#fff6d9;color:#8a6500;white-space:nowrap}.eta-status.paid{background:#e6f6ed;color:#167447}.eta-chart-note{font-size:.72rem;color:#89928e;margin-top:9px}.eta-detail-top{display:flex;gap:12px;align-items:center;margin:8px 0 14px}.eta-detail-top img{width:60px;height:60px;object-fit:cover;border-radius:12px}.eta-detail-total{background:#f6f8f6;border-radius:12px;padding:13px;margin:14px 0}.eta-empty{padding:25px;text-align:center;color:#89928e;font-size:.85rem}
+ @media(max-width:700px){#etaOrderDetailOverlay>div{max-height:88vh!important;padding:14px!important}.eta-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.eta-kpi{padding:12px}.eta-kpi strong{font-size:1rem}.eta-split{grid-template-columns:1fr}.eta-sale-row{grid-template-columns:42px minmax(0,1fr) auto;gap:9px;padding:12px 10px}.eta-sale-row .sale-client{display:none}.eta-sale-row img{width:40px;height:40px}.eta-sale-price{font-size:.8rem}.eta-block-body{padding:13px}.eta-block-head{padding:14px}.eta-sales-actions{width:100%;min-width:0}.eta-balance-strip{align-items:stretch}}
  `;document.head.appendChild(st);}
  function ensureAnalytics(){let panel=$('#etaStatisticsPanel')||$('.tab-panel[data-tab="analytics"]');if(!panel){panel=document.createElement('section');panel.className='tab-panel';panel.dataset.tab='analytics';$('.wrap')?.appendChild(panel);}panel.id='etaStatisticsPanel';panel.innerHTML=`<div class="eta-analytics-shell"><div class="eta-analytics-title"><div><h2>Analytiques</h2><p>Ventes, visites et clients : données réelles de ta boutique.</p></div><button class="btn-refresh" id="etaRefreshAll">Actualiser</button></div><div class="eta-subtabs">${[['summary','Résumé'],['sales','Ventes'],['visits','Visites'],['clients','Clients'],['conversion','Taux de conversion']].map(([k,v])=>`<button data-analytics-tab="${k}" class="${analyticsTab===k?'active':''}">${v}</button>`).join('')}</div><div id="etaAnalyticsContent"></div></div>`;
  panel.querySelectorAll('[data-analytics-tab]').forEach(b=>b.addEventListener('click',()=>{analyticsTab=b.dataset.analyticsTab;ensureAnalytics();renderAnalytics();}));$('#etaRefreshAll').addEventListener('click',loadAll);}
  function ensureSales(){const panel=$('[data-tab="sales"]');if(!panel)return;panel.innerHTML=`<div class="eta-analytics-shell"><div style="display:none"><span id="statVisitors"></span><span id="statOrders"></span><span id="statConfirmed"></span><span id="statRevenue"></span><table><tbody id="ordersBody"></tbody></table></div><div class="eta-analytics-title"><div><h2>Ventes</h2><p>Retrouve toutes les commandes et leurs détails.</p></div><button class="btn-refresh" id="etaSalesRefresh">Actualiser</button></div><div class="eta-balance-strip"><div><small>Solde disponible</small><strong id="etaSalesBalance">—</strong><small id="etaBalanceMeta">Revenu total · En attente · Déjà retiré</small></div><div class="eta-sales-actions"><button class="eta-withdraw eta-balance-main" id="etaGoBalance" type="button"><span aria-hidden="true">◉</span> Solde</button><button class="eta-withdraw eta-withdraw-secondary" id="etaGoWithdraw" type="button">Retirer</button></div></div><div class="eta-kpis"><div class="eta-kpi"><strong id="etaGrossTotal">—</strong><small>Revenu total confirmé</small></div><div class="eta-kpi"><strong id="etaPendingTotal">—</strong><small>En attente</small></div><div class="eta-kpi"><strong id="etaPaidOutTotal">—</strong><small>Déjà retiré</small></div><div class="eta-kpi"><strong id="etaSaleCount">—</strong><small>Nombre de ventes</small></div></div><div class="eta-block"><div class="eta-block-head"><h3>Historique des ventes</h3><input class="eta-search" id="etaSalesSearch" placeholder="Rechercher produit ou client…"></div><div class="eta-block-body"><div class="eta-filterbar">${[['all','Tout'],['pending','En attente'],['done','Terminé'],['paid','Réglé'],['failed','Échoué'],['abandoned','Abandonné']].map(([k,v])=>`<button class="eta-pill ${salesFilter===k?'active':''}" data-sales-filter="${k}">${v}</button>`).join('')}</div></div><div id="etaSalesRows"></div><div class="eta-pager" id="etaSalesPager"></div></div></div>`;
  $('#etaSalesRefresh').addEventListener('click',loadAll);$('#etaGoBalance').addEventListener('click',()=>window.goToTab('balance'));$('#etaGoWithdraw').addEventListener('click',()=>window.goToTab('balance'));$('#etaSalesSearch').addEventListener('input',e=>{searchText=e.target.value.toLowerCase();salesPage=1;renderSales();});panel.querySelectorAll('[data-sales-filter]').forEach(b=>b.addEventListener('click',()=>{salesFilter=b.dataset.salesFilter;salesPage=1;ensureSales();renderSales();}));}
  function addModal(){if($('#etaOrderDetailOverlay'))return;const d=document.createElement('div');d.id='etaOrderDetailOverlay';d.style.cssText='position:fixed;inset:0;z-index:9999;background:#101b17a8;display:none;align-items:center;justify-content:center;padding:14px';d.innerHTML='<div style="background:#fff;color:#17231e;border-radius:18px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf0ee;padding-bottom:12px"><strong>Détail de la vente</strong><button id="etaCloseOrder" style="border:0;background:#f1f3f2;border-radius:9px;padding:8px 12px">✕</button></div><div id="etaOrderDetailContent"></div></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)d.style.display='none';});$('#etaCloseOrder').addEventListener('click',()=>d.style.display='none');}
- async function loadAll(){if(!currentStore?.id||!session?.access_token)return;try{moneyCode=String(currentStore.currency_code||'XAF').toUpperCase();moneyRate=1;if(!['XAF','XOF'].includes(moneyCode)&&typeof etaGetFxRate==='function'){try{moneyRate=Number(await etaGetFxRate(moneyCode))||1;window.etaSellerFxRate=moneyRate;}catch(e){moneyRate=1;}window.etaSellerFxRate=moneyRate;}else{window.etaSellerFxRate=1;}const h=headers(),id=encodeURIComponent(currentStore.id);const [or,vr,pr,wr]=await Promise.all([fetch(`${SUPABASE_URL}/rest/v1/dp_orders?store_id=eq.${id}&select=*&order=created_at.desc&limit=5000`,{headers:h}),fetch(`${SUPABASE_URL}/rest/v1/dp_pageviews?store_id=eq.${id}&select=id,created_at,country_code,device_type,traffic_source,referrer&order=created_at.desc&limit=5000`,{headers:h}),fetch(`${SUPABASE_URL}/rest/v1/dp_payouts?store_id=eq.${id}&select=amount_fcfa,created_at`,{headers:h}),fetch(`${SUPABASE_URL}/rest/v1/dp_withdrawal_requests?store_id=eq.${id}&select=amount_fcfa,status,created_at`,{headers:h})]);if(!or.ok)throw new Error('Chargement des ventes impossible ('+or.status+').');orders=await or.json();views=vr.ok?await vr.json():[];payouts=pr.ok?await pr.json():[];pendingWithdrawals=wr.ok?await wr.json():[];const orderIds=orders.map(o=>o.id).filter(Boolean);const productIds=[...new Set(orders.map(o=>o.product_id).filter(Boolean))];const [payRes,prodRes]=await Promise.all([orderIds.length?fetch(`${SUPABASE_URL}/rest/v1/dp_payments?order_id=in.(${orderIds.join(',')})&select=*`,{headers:h}):Promise.resolve({ok:true,json:async()=>[]}),productIds.length?fetch(`${SUPABASE_URL}/rest/v1/dp_products?id=in.(${productIds.join(',')})&select=id,image_url,name`,{headers:h}):Promise.resolve({ok:true,json:async()=>[]})]);const payRows=payRes.ok?await payRes.json():[];const prodRows=prodRes.ok?await prodRes.json():[];const payMap=new Map();payRows.forEach(x=>payMap.set(x.order_id,[...(payMap.get(x.order_id)||[]),x]));const prodMap=new Map(prodRows.map(x=>[x.id,x]));orders=orders.map(o=>({...o,dp_payments:payMap.get(o.id)||[],dp_products:prodMap.has(o.product_id)?[prodMap.get(o.product_id)]:[],__paid:paid({...o,dp_payments:payMap.get(o.id)||[]}),__abandoned:abandoned({...o,dp_payments:payMap.get(o.id)||[]}),__failed:failed({...o,dp_payments:payMap.get(o.id)||[]})}));ensureAnalytics();ensureSales();renderAnalytics();renderSales();updateBalance();if(typeof window.loadHomeStats==='function')setTimeout(()=>{try{window.loadHomeStats();}catch(e){console.warn('Actualisation des montants accueil',e);}},0);}catch(e){console.error('EtaChop analytics',e);const c=$('#etaAnalyticsContent');if(c)c.innerHTML=`<div class="eta-empty">${safe(e.message||'Impossible de charger les données.')}</div>`;}}
+ async function loadAll(){
+  if(!currentStore?.id||!session?.access_token){return;}
+  const h=headers(),id=encodeURIComponent(currentStore.id);
+  const salesHost=$('#etaSalesRows');
+  if(salesHost&&!orders.length)salesHost.innerHTML='<div class="eta-empty">Récupération de tes ventes…</div>';
+  try{
+   moneyCode=String(currentStore.currency_code||'XAF').toUpperCase();
+   // Les ventes sont prioritaires : on ne bloque jamais leur affichage sur le taux de change ou les statistiques.
+   const or=await fetch(`${SUPABASE_URL}/rest/v1/dp_orders?store_id=eq.${id}&select=*&order=created_at.desc&limit=500`,{headers:h});
+   if(!or.ok)throw new Error('Chargement des ventes impossible ('+or.status+').');
+   const rawOrders=await or.json();
+   orders=rawOrders.map(o=>({...o,dp_payments:[],dp_products:[],__paid:paid(o),__abandoned:abandoned(o),__failed:failed(o)}));
+   ensureSales();renderSales();updateBalance();
+   const orderIds=orders.map(o=>o.id).filter(Boolean);
+   const productIds=[...new Set(orders.map(o=>o.product_id).filter(Boolean))];
+   const tasks=[
+    fetch(`${SUPABASE_URL}/rest/v1/dp_payments?order_id=in.(${orderIds.join(',')})&select=*`,{headers:h}),
+    fetch(`${SUPABASE_URL}/rest/v1/dp_products?id=in.(${productIds.join(',')})&select=id,image_url,name`,{headers:h}),
+    fetch(`${SUPABASE_URL}/rest/v1/dp_pageviews?store_id=eq.${id}&select=id,created_at,country_code,device_type,traffic_source,referrer&order=created_at.desc&limit=3000`,{headers:h}),
+    fetch(`${SUPABASE_URL}/rest/v1/dp_payouts?store_id=eq.${id}&select=amount_fcfa,created_at`,{headers:h}),
+    fetch(`${SUPABASE_URL}/rest/v1/dp_withdrawal_requests?store_id=eq.${id}&select=amount_fcfa,status,created_at`,{headers:h})
+   ];
+   const settled=await Promise.allSettled(tasks);
+   const jsonAt=async i=>settled[i].status==='fulfilled'&&settled[i].value.ok?settled[i].value.json():[];
+   const [payRows,prodRows,viewRows,payoutRows,withdrawRows]=await Promise.all([0,1,2,3,4].map(jsonAt));
+   const payMap=new Map();payRows.forEach(x=>payMap.set(x.order_id,[...(payMap.get(x.order_id)||[]),x]));
+   const prodMap=new Map(prodRows.map(x=>[x.id,x]));
+   orders=orders.map(o=>{const ps=payMap.get(o.id)||[];const p=prodMap.get(o.product_id);const merged={...o,dp_payments:ps,dp_products:p?[p]:[]};return {...merged,__paid:paid(merged),__abandoned:abandoned(merged),__failed:failed(merged)};});
+   views=viewRows;payouts=payoutRows;pendingWithdrawals=withdrawRows;
+   ensureAnalytics();ensureSales();renderSales();renderAnalytics();updateBalance();
+   // Taux de change récupéré en arrière-plan : aucun délai avant l'affichage des commandes.
+   if(!['XAF','XOF'].includes(moneyCode)&&typeof etaGetFxRate==='function'){
+    etaGetFxRate(moneyCode).then(rate=>{moneyRate=Number(rate)||1;window.etaSellerFxRate=moneyRate;renderSales();updateBalance();}).catch(()=>{moneyRate=1;window.etaSellerFxRate=1;});
+   }else{moneyRate=1;window.etaSellerFxRate=1;}
+   if(typeof window.loadHomeStats==='function')setTimeout(()=>{try{window.loadHomeStats();}catch(e){console.warn('Actualisation accueil',e);}},0);
+  }catch(e){
+   console.error('EtaChop ventes',e);
+   const host=$('#etaSalesRows');if(host)host.innerHTML=`<div class="eta-empty">${safe(e.message||'Impossible de charger les ventes.')} <button type="button" class="eta-pill" onclick="window.etaLoadSales&&window.etaLoadSales()">Réessayer</button></div>`;
+   const c=$('#etaAnalyticsContent');if(c)c.innerHTML=`<div class="eta-empty">${safe(e.message||'Impossible de charger les statistiques.')}</div>`;
+  }
+ }
  function kpi(_icon,value,label){return `<div class="eta-kpi"><strong>${safe(value)}</strong><small>${safe(label)}</small></div>`;}
  function block(title,body){return `<div class="eta-block"><div class="eta-block-head"><h3>${title}</h3></div><div class="eta-block-body">${body}</div></div>`;}
  function chartBlock(title,arr){return block(title,arr.length?chart(arr):'<div class="eta-empty">Pas encore assez de données pour afficher ce graphique.</div>');}
@@ -3752,23 +3881,19 @@ removeBulb(document);new MutationObserver(records=>records.forEach(r=>r.addedNod
    </div>`;
   $('#etaOrderDetailOverlay').style.setProperty('display','flex','important');$('#etaOrderDetailOverlay').setAttribute('aria-hidden','false');
  }
- function setup(){addStyles();ensureAnalytics();ensureSales();addModal();window.etaLoadAnalytics=loadAll;
-   // Branche immédiatement l'onglet Ventes, même si la session Supabase arrive après le rendu.
-   const old=window.goToTab;
-   if(typeof old==='function'&&!old.__etaSalesWrapped){
-     const wrapped=function(tab){old(tab);if(tab==='sales'){ensureSales();renderSales();if(currentStore?.id&&session?.access_token)loadAll();}};
-     wrapped.__etaSalesWrapped=true;window.goToTab=wrapped;
-   }
-   const show=window.showDashboard;
-   if(typeof show==='function'&&!show.__etaSalesWrapped){
-     const wrapped=function(...a){const r=show.apply(this,a);setTimeout(()=>{ensureAnalytics();ensureSales();addModal();if(currentStore?.id&&session?.access_token)loadAll();},700);return r;};
-     wrapped.__etaSalesWrapped=true;window.showDashboard=wrapped;
-   }
+ function setup(){
+   addStyles();ensureAnalytics();ensureSales();addModal();
+   window.etaLoadAnalytics=loadAll;window.etaLoadSales=loadAll;
+   window.etaOpenSales=function(){ensureSales();renderSales();if(currentStore?.id&&session?.access_token)loadAll();};
    if(currentStore?.id&&session?.access_token)loadAll();
  }
- // L'interface Ventes est construite sans attendre l'authentification; les données se chargent dès que la session est prête.
+ // Construit immédiatement l'écran Ventes, puis attend la session sans laisser l'ancien tableau prendre sa place.
  setup();
- let tries=0;const timer=setInterval(()=>{tries++;if(currentStore?.id&&session?.access_token){clearInterval(timer);loadAll();}else if(tries>80)clearInterval(timer);},500);
+ let tries=0;const timer=setInterval(()=>{
+   tries++;
+   if(currentStore?.id&&session?.access_token){clearInterval(timer);loadAll();}
+   else if(tries>240)clearInterval(timer);
+ },250);
 })();
 </script>
 

@@ -24,7 +24,7 @@ button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:
 .field label{display:block;font-size:12px;font-weight:750;margin-bottom:6px;color:#53615a}
 .field input,.field select,.field textarea{width:100%;border:1px solid #dfe7e2;border-radius:10px;background:#fff;padding:12px;color:#18251f}
 .field textarea{min-height:85px;resize:vertical}.notice{padding:12px 14px;border-radius:10px;background:#fff7e8;color:#825713;font-size:13px;line-height:1.5;margin:12px 0}
-.msg{margin:12px 0;font-size:13px;font-weight:700}.error{color:#b42332}.success{color:#197044}
+.msg{margin:12px 0;font-size:13px;font-weight:700}.error{color:#b42332}.success{color:#197044}.accessBackdrop{position:fixed;inset:0;background:#07130fd9;display:none;align-items:center;justify-content:center;padding:18px;z-index:100}.accessBackdrop.open{display:flex}.accessDialog{background:#fff;border-radius:18px;padding:22px;width:min(100%,430px);box-shadow:0 20px 70px #0005}.accessDialog h2{margin:0 0 8px}.accessDialog p{color:#66736c;font-size:13px;line-height:1.5}.accessDialog label{display:block;font-size:13px;font-weight:750;margin:14px 0 6px}.accessDialog input{width:100%;padding:13px;border:1px solid #dfe7e2;border-radius:10px}.accessDialog .actions{margin-top:16px}.accessDialog .msg{min-height:18px}
 .empty{background:#fff;padding:26px;border:1px dashed #d8e1dc;border-radius:14px;color:#78837e;text-align:center}
 .room{background:#111a20;color:#fff;border-radius:16px;padding:14px;margin-top:16px}
 .conferenceLayout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start;margin-top:14px}.presentArea{min-width:0}.videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start;max-height:72vh;overflow:auto}.videos>div{min-width:0;background:#202b32;border-radius:12px;padding:6px;overflow:hidden}.videos video{width:100%;aspect-ratio:4/3;object-fit:cover;background:#28343b;border-radius:9px}.videos .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -110,6 +110,12 @@ button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:
   </section>
   <div id="globalMsg" class="msg"></div>
 </main>
+<div class="accessBackdrop" id="accessBackdrop" role="dialog" aria-modal="true" aria-labelledby="accessTitle"><div class="accessDialog">
+<h2 id="accessTitle">Rejoindre le Live</h2><p>Saisis l’adresse e-mail utilisée lors de ton inscription ou de ton achat. Nous t’enverrons un code de vérification.</p>
+<label for="accessEmail">Adresse e-mail</label><input id="accessEmail" type="email" autocomplete="email" placeholder="nom@exemple.com">
+<div id="accessCodeWrap" class="hidden"><label for="accessCode">Code reçu par e-mail</label><input id="accessCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Code à 6 chiffres"></div>
+<div id="accessMsg" class="msg"></div><div class="actions"><button class="soft" onclick="closeAccessModal()">Annuler</button><button class="primary" id="accessSendBtn" onclick="sendLiveCode()">Envoyer le code</button><button class="primary hidden" id="accessVerifyBtn" onclick="verifyLiveCode()">Vérifier et rejoindre</button></div>
+</div></div>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.15.6/dist/livekit-client.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -119,6 +125,10 @@ let session=null,room=null,localMic=true,localCam=true,screenTrack=null,slideStr
 try{session=JSON.parse(localStorage.getItem('vendoSession')||'null')}catch(e){}
 const $=id=>document.getElementById(id);
 function message(id,text,type){const el=$(id);el.textContent=text;el.className='msg'+(type?' '+type:'')}
+async function publicCall(action,data){
+ const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':ANON},body:JSON.stringify(Object.assign({action},data||{}))});
+ const j=await res.json().catch(()=>({}));if(!res.ok)throw Error(j.error||'Erreur serveur '+res.status);return j;
+}
 async function call(action,data){
   if(!session||!session.access_token)throw Error('Connecte-toi à EtaChop pour continuer.');
   const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':ANON},body:JSON.stringify(Object.assign({action},data||{}))});
@@ -153,40 +163,33 @@ async function copyInvitation(e){
   }
 }
 function eventCard(e,owner){
-  const d=document.createElement('article');d.className='card';d.id='event-'+e.id;
-  const pill=document.createElement('span');pill.className='pill';pill.textContent=e.access_type==='paid'?'Payant':'Gratuit';
-  const h=document.createElement('h3');h.textContent=e.title;
-  const m=document.createElement('div');m.className='meta';m.textContent=(e.event_type||'Live')+' · '+date(e.starts_at)+' · '+(e.audience_mode==='webinar'?'Webinaire':'Interactif');
-  const a=document.createElement('div');a.className='actions';
-  const b=document.createElement('button');b.className=owner?'primary':'soft';b.textContent=owner?'Rejoindre':(e.access_type==='paid'?'Inscription payante indisponible':'S’inscrire et rejoindre');
-  b.disabled=!owner&&e.access_type==='paid';b.onclick=()=>owner?join(e):registerAndJoin(e);
-  a.appendChild(b);
-  if(owner){
-    const invite=document.createElement('button');invite.className='soft';invite.textContent='Inviter des participants';invite.onclick=()=>copyInvitation(e);a.appendChild(invite);
-  }
-  d.append(pill,h,m,a);return d;
+ const d=document.createElement('article');d.className='card';d.id='event-'+e.id;
+ const pill=document.createElement('span');pill.className='pill';pill.textContent=e.access_type==='paid'?'Payant':'Gratuit';
+ const h=document.createElement('h3');h.textContent=e.title;
+ const m=document.createElement('div');m.className='meta';m.textContent=(e.event_type||'Live')+' · '+date(e.starts_at)+' · '+(e.audience_mode==='webinar'?'Webinaire':'Interactif');
+ const a=document.createElement('div');a.className='actions';
+ const b=document.createElement('button');b.className=owner?'primary':'soft';b.textContent=owner?'Rejoindre':(e.access_type==='paid'?'Vérifier mon accès':'S’inscrire et rejoindre');b.onclick=()=>owner?join(e):openAccessModal(e);a.appendChild(b);
+ if(owner){const invite=document.createElement('button');invite.className='soft';invite.textContent='Inviter des participants';invite.onclick=()=>copyInvitation(e);a.appendChild(invite)}
+ d.append(pill,h,m,a);return d;
 }
-async function registerAndJoin(e){
-  try{
-    const result=await call('register-free',{event_id:e.id});
-    if(result.waitlisted){alert(result.message||'Tu es sur la liste d’attente.');return}
-    await join(e);
-  }catch(err){
-    // A participant who has already registered can still try to enter the room.
-    try{await join(e)}catch(joinErr){alert(joinErr.message||err.message)}
-  }
-}
+let selectedAccessEvent=null;
+function openAccessModal(e){selectedAccessEvent=e;$('accessTitle').textContent='Rejoindre : '+e.title;$('accessEmail').value='';$('accessCode').value='';$('accessCodeWrap').classList.add('hidden');$('accessVerifyBtn').classList.add('hidden');$('accessSendBtn').classList.remove('hidden');message('accessMsg','');$('accessBackdrop').classList.add('open')}
+function closeAccessModal(){$('accessBackdrop').classList.remove('open');selectedAccessEvent=null}
+async function fetchOtp(action,data){const r=await fetch('https://reghryppfweynclehwgv.supabase.co/functions/v1/order-tracking-otp',{method:'POST',headers:{'Content-Type':'application/json','apikey':ANON},body:JSON.stringify(Object.assign({action},data||{}))});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Service de vérification indisponible');return d}
+async function sendLiveCode(){if(!selectedAccessEvent)return;const email=$('accessEmail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){message('accessMsg','Saisis une adresse e-mail valide.','error');return}const btn=$('accessSendBtn');btn.disabled=true;try{await fetchOtp('send-live',{event_id:selectedAccessEvent.id,email});$('accessCodeWrap').classList.remove('hidden');$('accessSendBtn').classList.add('hidden');$('accessVerifyBtn').classList.remove('hidden');message('accessMsg','Si cette adresse est éligible, un code vient d’être envoyé. Il expire dans 10 minutes.','success')}catch(e){message('accessMsg',e.message,'error')}finally{btn.disabled=false}}
+async function verifyLiveCode(){if(!selectedAccessEvent)return;const email=$('accessEmail').value.trim().toLowerCase(),code=$('accessCode').value.trim(),btn=$('accessVerifyBtn');if(!/^\d{6}$/.test(code)){message('accessMsg','Saisis le code à 6 chiffres.','error');return}btn.disabled=true;try{const v=await fetchOtp('verify-live',{event_id:selectedAccessEvent.id,email,code});const a=await publicCall('exchange-email-proof',{event_id:selectedAccessEvent.id,email,email_access_proof:v.email_access_proof});const e=selectedAccessEvent;closeAccessModal();await join(e,a.guest_access_token)}catch(e){message('accessMsg',e.message,'error')}finally{btn.disabled=false}}
 async function loadPublic(){
   const root=$('publicList');root.innerHTML='<div class="empty">Chargement…</div>';
   try{
-    const j=await call('list-public',{});
+    const wanted=new URLSearchParams(location.search).get('event');
+    const j=await publicCall('list-public',wanted?{event_id:wanted}:{});
     root.replaceChildren(...(j.events||[]).map(e=>eventCard(e,false)));
     if(!j.events||!j.events.length){root.innerHTML='<div class="empty">Aucun événement public pour le moment.</div>';return}
-    const wanted=new URLSearchParams(location.search).get('event');
     if(wanted){
-      const card=document.getElementById('event-'+wanted);
+      const card=document.getElementById('event-'+wanted),event=(j.events||[]).find(x=>x.id===wanted);
       if(card){card.style.outline='3px solid #e63946';card.scrollIntoView({behavior:'smooth',block:'center'});}
-      else message('globalMsg','Cet événement n’est pas public, n’est plus disponible ou tu n’as pas accès à cette invitation.','error');
+      if(event){const guest=new URLSearchParams(location.search).get('guest_access_token');if(guest)join(event,guest);else openAccessModal(event)}
+      else message('globalMsg','Cet événement n’est pas disponible ou ton invitation est invalide.','error');
     }
   }catch(e){root.innerHTML='<div class="empty"></div>';root.firstChild.textContent=e.message}
 }
@@ -206,9 +209,9 @@ $('createForm').addEventListener('submit',async ev=>{
   try{await call('create-event',v);message('createMsg','Événement créé.','success');form.reset();tab('mine')}
   catch(e){message('createMsg',e.message,'error')}
 });
-async function join(e){
+async function join(e,guestAccessToken=null){
   try{
-    const j=await call('join-token',{event_id:e.id});
+    const j=guestAccessToken?await publicCall('join-token',{event_id:e.id,guest_access_token:guestAccessToken}):await call('join-token',{event_id:e.id});
     if(!window.LivekitClient)throw Error('Le module vidéo ne s’est pas chargé. Vérifie la connexion.');
     room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});
     $('liveRoom').classList.remove('hidden');$('roomTitle').textContent=e.title;$('roomState').textContent='Connexion…';
@@ -344,7 +347,7 @@ async function leaveRoom(){
   $('videos').replaceChildren();$('liveRoom').classList.add('hidden');$('slideControls').classList.add('hidden');
   slides.forEach(s=>{if(s.url)URL.revokeObjectURL(s.url)});slides=[];hideRemoteScreen();
 }
-if(!session||!session.access_token)message('globalMsg','Connecte-toi à EtaChop pour créer un événement ou t’inscrire.','error');
+
 loadPublic();
 </script>
 </body>
