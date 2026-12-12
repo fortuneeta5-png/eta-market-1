@@ -587,6 +587,60 @@
   #dashboard .desktop-header-label, #dashboard .visit-store-btn { display:none; }
 }
 </style>
+<style id="etachop-dashboard-final-layout">
+/* Navigation desktop complète et navigation mobile inspirée du modèle fourni */
+#dashboard .eta-live-nav{opacity:.48;cursor:not-allowed;position:relative}
+#dashboard .eta-live-nav small{margin-left:auto;font-size:8px;font-weight:700;color:#a0a7a3}
+#dashboard .eta-live-nav:hover{background:transparent!important;color:#68736e!important;transform:none!important}
+@media (min-width:768px){
+  #dashboard > .dash-sidebar{gap:3px}
+  #dashboard .dash-sidebar .nav-item{min-height:46px}
+  #dashboard .dash-sidebar .nav-item[data-tab="menu"]{margin-top:10px}
+  #dashboard .dash-sidebar .nav-item[data-tab="settings"]{margin-top:0}
+  #dashboard .dash-sidebar .sidebar-bottom{margin-top:auto}
+  #dashboard > .wrap{min-height:calc(100vh - 76px)}
+  #dashboard .tab-panel{width:100%}
+}
+@media (max-width:767px){
+  body{padding-bottom:0}
+  #dashboard > header{height:76px;min-height:76px;padding:0 20px}
+  #dashboard > header .site-logo-text img{height:43px}
+  #dashboard > header .logout-btn{min-height:42px;padding:0 18px;font-size:13px;border-radius:24px}
+  #dashboard .wrap{padding:24px 20px calc(104px + env(safe-area-inset-bottom))}
+  #dashboard .greeting-block{margin-bottom:28px}
+  #dashboard .greeting-block h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(27px,7vw,36px);font-weight:500;line-height:1.2}
+  #dashboard .greeting-block p{font-size:13px;line-height:1.55;margin-top:9px}
+  #dashboard .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:24px}
+  #dashboard .stat-card{min-height:116px;padding:19px 17px;border-radius:20px}
+  #dashboard .stat-num{font-size:clamp(21px,6vw,27px)}
+  #dashboard .stat-lbl{font-size:12px;margin-top:10px}
+  #dashboard .quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:26px}
+  #dashboard .quick-actions button{min-width:0;width:100%;min-height:58px;padding:12px 9px;font-size:12px;border-radius:15px}
+  #dashboard .quick-actions button:first-child{grid-column:1/-1}
+  #dashboard .panel{border-radius:19px}
+  #dashboard .panel-head{padding:17px 18px}
+  #dashboard .panel-head h3{font-size:15px}
+  #dashboard .top-product-row{padding:16px 15px;gap:12px}
+  #dashboard .top-product-row img{width:58px;height:58px}
+  #dashboard .top-product-row .tp-name{font-size:12px}
+  #dashboard .top-product-row .tp-qty{font-size:11px}
+  #dashboard .top-product-row .tp-revenue{font-size:12px}
+  #dashboard .bottom-nav{display:flex!important;align-items:stretch;justify-content:space-between;gap:0;overflow:visible;padding:9px 3px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(25,35,30,.045)}
+  #dashboard .bottom-nav .nav-item{flex:1 1 0;min-width:0;min-height:53px;padding:4px 1px;gap:4px;font-size:9px;line-height:1.2;white-space:nowrap}
+  #dashboard .bottom-nav .nav-item .nav-icon{height:22px;font-size:19px;display:grid;place-items:center}
+  #dashboard .bottom-nav .nav-item .nav-icon svg{width:21px;height:21px}
+  #dashboard .bottom-nav .nav-item.active{color:#d53240!important;font-weight:700}
+  #dashboard .bottom-nav .eta-live-nav{font-size:9px}
+  #dashboard .bottom-nav .eta-live-nav small{display:none}
+  #dashboard .eta-subnav{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #dashboard .eta-subnav button{min-height:76px;padding:13px 8px;font-size:12px}
+}
+@media (max-width:380px){
+  #dashboard .wrap{padding-left:14px;padding-right:14px}
+  #dashboard .bottom-nav .nav-item{font-size:8px}
+  #dashboard .bottom-nav .nav-item .nav-icon svg{width:19px;height:19px}
+}
+</style>
 
 </head>
 <body>
@@ -758,11 +812,13 @@
   <aside class="dash-sidebar" aria-label="Navigation du tableau de bord">
     <div class="sidebar-caption">Espace vendeur</div>
     <button class="nav-item active" data-tab="home" onclick="goToTab('home')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Accueil</button>
-    <button class="nav-item" data-tab="sales" onclick="goToTab('sales')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14H4V5a1 1 0 0 1 1-1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Ventes</button>
     <button class="nav-item" data-tab="products" onclick="goToTab('products')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9"/></svg></span>Produits</button>
-    <button class="nav-item" data-tab="analytics" onclick="goToTab('analytics')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span>Statistiques</button>
+    <button class="nav-item" data-tab="sales" onclick="goToTab('sales')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14H4V5a1 1 0 0 1 1-1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Ventes</button>
     <button class="nav-item" data-tab="balance" onclick="goToTab('balance')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.7-1.8-1-3-1-1.8 0-3 .9-3 2.2s1.2 2 3 2.3 3 .9 3 2.3-1.2 2.3-3.2 2.3c-1.2 0-2.4-.4-3.2-1.2M12 5.5v13"/></svg></span>Solde</button>
-    <button class="nav-item" data-tab="menu" onclick="goToTab('menu')"><span class="nav-icon">☷</span>Ma boutique &amp; outils</button>
+    <button class="nav-item eta-live-nav" type="button" disabled aria-disabled="true" title="La rubrique Live n'est pas encore présente dans ce fichier"><span class="nav-icon">▷</span>Live <small>Bientôt</small></button>
+    <button class="nav-item" data-tab="statistics" onclick="goToTab('statistics')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span>Stats</button>
+    <button class="nav-item" data-tab="menu" onclick="goToTab('menu')"><span class="nav-icon">☷</span>Ma boutique</button>
+    <button class="nav-item" data-tab="settings" onclick="goToTab('settings')"><span class="nav-icon">⌘</span>Clé API</button>
     <div class="sidebar-bottom"><div class="sidebar-caption">Compte</div><button class="nav-item" onclick="logout()"><span class="nav-icon">↪</span>Déconnexion</button></div>
   </aside>
   <div class="wrap">
@@ -812,8 +868,9 @@
     <!-- ONGLET MENU (boutique, réputation, promo, livraison) -->
     <div class="tab-panel" data-tab="menu">
     <div class="eta-subnav" aria-label="Raccourcis du menu">
-      <button type="button" onclick="goToTab('settings')"><span>⌘</span>Clé API</button>
+      <button type="button" onclick="goToTab('balance')"><span>◉</span>Solde et retraits</button>
       <button type="button" onclick="showMenuTools()"><span>🏪</span>Ma boutique &amp; outils</button>
+      <button type="button" onclick="goToTab('settings')"><span>⌘</span>Clé API</button>
     </div>
     <div class="menu-content" id="menuToolsMain">
     <div class="store-banner" id="storeBanner">
@@ -1282,7 +1339,8 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     <button class="nav-item active" data-tab="home" onclick="goToTab('home')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Accueil</button>
     <button class="nav-item" data-tab="products" onclick="goToTab('products')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9"/></svg></span>Produits</button>
     <button class="nav-item" data-tab="sales" onclick="goToTab('sales')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14H4V5a1 1 0 0 1 1-1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Ventes</button>
-    <button class="nav-item" data-tab="balance" onclick="goToTab('balance')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.7-1.8-1-3-1-1.8 0-3 .9-3 2.2s1.2 2 3 2.3 3 .9 3 2.3-1.2 2.3-3.2 2.3c-1.2 0-2.4-.4-3.2-1.2M12 5.5v13"/></svg></span>Solde</button>
+    <button class="nav-item eta-live-nav" type="button" disabled aria-disabled="true" title="La rubrique Live n'est pas encore présente dans ce fichier"><span class="nav-icon">▷</span>Live</button>
+    <button class="nav-item" data-tab="statistics" onclick="goToTab('statistics')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span>Stats</button>
     <button class="nav-item" data-tab="menu" onclick="goToTab('menu')"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Menu</button>
   </div>
 </div>
@@ -4156,11 +4214,8 @@ removeBulb(document);new MutationObserver(records=>records.forEach(r=>r.addedNod
   }
 
   function setupNavigation() {
-    document.querySelectorAll('.nav-item[data-tab="balance"]').forEach(button => {
-      button.dataset.tab = 'statistics';
-      button.setAttribute('onclick', "goToTab('statistics')");
-      button.innerHTML = '<span class="nav-icon">▥</span>Statistiques';
-    });
+    // Solde et Statistiques sont deux rubriques distinctes : ne pas réaffecter
+    // les boutons Solde à la page Statistiques.
     if (typeof window.goToTab === 'function' && !window.goToTab.__etaWrapped) {
       const original = window.goToTab;
       const wrapped = function(tabName) {
