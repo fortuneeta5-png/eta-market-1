@@ -193,7 +193,7 @@
 #dashboard .dash-sidebar .nav-item{width:100%;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;padding:11px 13px;margin:2px 0;border-radius:10px;color:#68716f;font-size:13px;font-weight:500;text-align:left}
 #dashboard .dash-sidebar .nav-item .nav-icon{width:20px;font-size:16px;text-align:center}
 #dashboard .dash-sidebar .nav-item.active{background:#fdebed;color:#c52d39;font-weight:700}#dashboard .dash-sidebar .nav-item:hover{background:#e9efed;color:#303936}
-#dashboard .wrap{width:auto;max-width:none;margin:0 0 0 236px;padding:30px clamp(20px,3vw,48px) 70px}
+#dashboard .wrap{display:block;box-sizing:border-box;width:calc(100% - 236px);max-width:none;min-width:0;margin:0 0 0 236px;padding:30px clamp(20px,3vw,48px) 70px}
 #dashboard .greeting-block{margin-bottom:22px}#dashboard .greeting-block h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,2.4vw,34px);font-weight:500;letter-spacing:-.7px;color:#171923}
 #dashboard .greeting-block p{font-size:13px;color:#89918f;opacity:1;margin-top:5px}
 #dashboard .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
@@ -212,15 +212,28 @@
 #dashboard .chart-range.active{background:#fcebed;border-color:#f5cdd1;color:#c52d39}#dashboard .chart-svg{width:100%;height:auto;display:block}#dashboard .chart-legend{font-size:11px;color:#8a9390;display:flex;gap:8px;align-items:center}
 #dashboard .chart-legend:before{content:'';width:8px;height:8px;border-radius:50%;background:#e63946;display:inline-block}#dashboard .analytics-empty{padding:42px 18px;text-align:center;color:#8b9491;font-size:12px;line-height:1.7}
 #dashboard .dash-sidebar .sidebar-bottom{border-top:1px solid #e0e7e4;margin-top:22px;padding-top:14px}
+#dashboard .product-head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#dashboard .eta-live-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+#dashboard .eta-live-form{display:grid;gap:14px}
+#dashboard .eta-live-form>label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#525b58}
+#dashboard .eta-live-form input,#dashboard .eta-live-form textarea,#dashboard .eta-live-form select{width:100%;min-width:0;padding:12px;border:1px solid #dfe6e3;border-radius:10px;font:inherit;background:#fff}
+#dashboard .eta-live-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#dashboard .eta-live-two label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#525b58}
+#dashboard .eta-live-actions{display:flex;gap:10px;flex-wrap:wrap}
+#dashboard .eta-live-event{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid #edf0ef}
+#dashboard .eta-live-event>div:last-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dashboard .eta-live-event h4{font-size:14px;margin-bottom:5px}
+#dashboard .eta-live-event p{font-size:12px;color:#89918f}
 @media(max-width:767px){#dashboard header{height:60px;min-height:60px;padding:0 15px}#dashboard .logo img{height:34px}#dashboard .dash-sidebar{display:none}
 #dashboard .wrap{margin:0;width:100%;padding:23px 15px calc(90px + env(safe-area-inset-bottom))}#dashboard .greeting-block h2{font-size:25px}#dashboard .greeting-block p{font-size:12px;line-height:1.55}
 #dashboard .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#dashboard .stat-card{padding:15px;min-height:91px;border-radius:13px}#dashboard .stat-num{font-size:20px}#dashboard .stat-lbl{font-size:10px}
 #dashboard .quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dashboard .quick-actions button{font-size:11px;padding:12px 8px;min-height:46px}#dashboard .panel-head{padding:14px 15px}#dashboard .panel-body{padding:14px}
 #dashboard .analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#dashboard .analytics-kpi{padding:14px}#dashboard .analytics-kpi .kpi-value{font-size:18px}#dashboard .chart-wrap{padding:14px 10px}
 #dashboard .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:85;background:rgba(255,255,255,.98);border-top:1px solid #e7ecea;padding:7px 3px calc(7px + env(safe-area-inset-bottom));justify-content:space-around}
-#dashboard .bottom-nav .nav-item{flex:1;min-width:0;padding:5px 1px;gap:4px;font-size:9px;color:#89928f}#dashboard .bottom-nav .nav-item .nav-icon{font-size:18px}#dashboard .bottom-nav .nav-item.active{color:#d53240}
-#dashboard .row2{grid-template-columns:1fr}#dashboard .store-banner{padding:17px}#dashboard .table-scroll table{min-width:560px}}
-@media(min-width:768px) and (max-width:1024px){#dashboard .dash-sidebar{width:205px}#dashboard .wrap{margin-left:205px;padding:25px 22px 60px}}
+#dashboard .bottom-nav .nav-item{flex:1;min-width:0;padding:5px 1px;gap:4px;font-size:8px;color:#89928f}#dashboard .bottom-nav .nav-item .nav-icon{font-size:18px}#dashboard .bottom-nav .nav-item.active{color:#d53240}
+#dashboard .row2{grid-template-columns:1fr}#dashboard .eta-live-two{grid-template-columns:1fr}#dashboard .eta-live-event{align-items:flex-start;flex-direction:column}#dashboard .product-head-actions{width:100%}#dashboard .product-head-actions button{flex:1 1 145px}#dashboard .store-banner{padding:17px}#dashboard .table-scroll table{min-width:560px}}
+@media(min-width:768px) and (max-width:1100px){#dashboard .dash-sidebar{width:205px}#dashboard .wrap{width:calc(100% - 205px);margin-left:205px;padding:25px clamp(14px,2.2vw,24px) 60px}}
+@media(min-width:768px){#dashboard .tab-panel{width:100%;max-width:none;min-width:0}#dashboard .panel,#dashboard .stats-grid,#dashboard .quick-actions{max-width:none;width:100%}#dashboard .table-scroll{width:100%;max-width:100%;overflow-x:auto}}
 
 
   /* EtaChop custom selects and international phone fields */
@@ -591,6 +604,7 @@
       </div>
       <div class="quick-actions">
         <button class="btn btn-primary" onclick="goToTab('products')">+ Ajouter un produit</button>
+        <button class="btn btn-ghost" onclick="goToTab('live');etaShowLiveForm(true)">＋ Créer un Live</button>
         <button class="btn btn-ghost" onclick="goToTab('menu'); setTimeout(()=>document.getElementById('promoCodeInput')?.scrollIntoView({behavior:'smooth'}), 100);">🏷️ Créer une promo</button>
       </div>
       <div class="panel">
@@ -752,9 +766,9 @@
     <!-- ONGLET PRODUITS -->
     <div class="tab-panel" data-tab="products">
     <div class="panel" id="productCreatePanel">
-      <div class="panel-head" style="gap:12px;flex-wrap:wrap;"><div><h3>Mes produits</h3><div style="font-size:12px;color:#89918f;margin-top:4px;">Gère tes produits et leurs fichiers</div></div><button class="btn btn-primary" type="button" id="toggleProductFormBtn" onclick="toggleProductForm(true)" style="padding:11px 16px;font-size:12px;">+ Ajouter un produit</button></div>
+      <div class="panel-head" style="gap:12px;flex-wrap:wrap;"><div><h3>Mes produits</h3><div style="font-size:12px;color:#89918f;margin-top:4px;">Gère tes produits et leurs fichiers</div></div><div class="product-head-actions"><button class="btn btn-primary" type="button" id="toggleProductFormBtn" onclick="toggleProductForm(true)" style="padding:11px 16px;font-size:12px;">+ Ajouter un produit</button><button class="btn btn-ghost" type="button" onclick="goToTab('live');etaShowLiveForm(true)" style="padding:11px 16px;font-size:12px;">＋ Créer un événement Live</button></div></div>
       <div class="panel-body" id="productFormBody" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;"><strong id="productFormTitle">Nouveau produit</strong><button type="button" class="btn btn-ghost" onclick="toggleProductForm(false)">Fermer</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;"><strong id="productFormTitle">Nouveau produit</strong><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost" onclick="goToTab('live');etaShowLiveForm(true)">＋ Créer un Live</button><button type="button" class="btn btn-ghost" onclick="toggleProductForm(false)">Fermer</button></div></div>
         <label class="upload-zone" id="uploadZone">
           <div id="uploadPlaceholder">
             <div style="font-size:2.4rem; margin-bottom:8px; line-height:1;">📷</div>
@@ -1099,6 +1113,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     <button class="nav-item active" data-tab="home" onclick="goToTab('home')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Accueil</button>
     <button class="nav-item" data-tab="products" onclick="goToTab('products')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9"/></svg></span>Produits</button>
     <button class="nav-item" data-tab="sales" onclick="goToTab('sales')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14H4V5a1 1 0 0 1 1-1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Ventes</button>
+    <button class="nav-item" data-tab="live" onclick="goToTab('live')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m10 10 5 2.5-5 2.5zM8 3h8"/></svg></span>Live</button>
     <button class="nav-item" data-tab="analytics" onclick="goToTab('analytics')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7"/></svg></span>Stats</button>
     <button class="nav-item" data-tab="menu" onclick="goToTab('menu')"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Menu</button>
   </div>
