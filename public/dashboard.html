@@ -534,6 +534,58 @@
   #dashboard .dash-sidebar .nav-item { font-size:11px; }
   #dashboard .greeting-block h2 { font-size:27px; }
 }
+
+/* ===== EtaChop desktop workspace refresh (vraie mise en page ordinateur) ===== */
+@media (min-width: 768px) {
+  body { padding-bottom:0 !important; background:#f5f7f6; }
+  #dashboard { min-height:100vh; background:#f5f7f6; }
+  #dashboard > header {
+    height:76px; min-height:76px; padding:0 38px 0 30px;
+    display:grid; grid-template-columns:248px minmax(220px,1fr) auto; gap:28px;
+    background:#fff; border-bottom:1px solid #e8eeeb; box-shadow:0 3px 14px rgba(22,42,32,.035);
+  }
+  #dashboard > header .site-logo-text img { height:46px; }
+  #dashboard .desktop-header-label { display:flex; flex-direction:column; gap:2px; justify-self:start; }
+  #dashboard .desktop-header-kicker { color:#a0aaa5; font:800 9px Poppins,sans-serif; letter-spacing:1.5px; }
+  #dashboard .desktop-header-label strong { color:#26332c; font:600 14px Poppins,sans-serif; }
+  #dashboard > header .header-right { gap:11px; }
+  #dashboard .visit-store-btn { min-height:40px; padding:0 16px; border:1px solid #f0dadd; border-radius:9px; background:#fff7f7; color:#bd2f3c; font:600 11px Poppins,sans-serif; cursor:pointer; transition:.18s ease; }
+  #dashboard .visit-store-btn:hover { background:#fdebed; border-color:#e9bfc3; transform:translateY(-1px); }
+  #dashboard .logout-btn { min-height:40px; border-radius:9px; padding:0 15px; font-size:11px; }
+  #dashboard > .dash-sidebar { top:76px; width:248px; padding:27px 16px 22px; background:#fff; border-right:1px solid #e8eeeb; }
+  #dashboard .sidebar-caption { padding:0 13px 13px; font-size:9px; letter-spacing:1.45px; }
+  #dashboard .dash-sidebar .nav-item { min-height:45px; margin:3px 0; padding:0 14px; border-radius:9px; font-size:12px; }
+  #dashboard .dash-sidebar .nav-item.active { background:#fff0f1; color:#d12f3d; box-shadow:inset 3px 0 0 #e63946; }
+  #dashboard > .wrap { width:calc(100% - 248px); margin-left:248px; padding:38px clamp(34px,4vw,68px) 76px; }
+  #dashboard .tab-panel { max-width:1500px; }
+  #dashboard .greeting-block { margin:0 0 28px; padding:0 0 21px; border-bottom:1px solid #e9eeeb; }
+  #dashboard .greeting-block h2 { font-size:clamp(30px,2.4vw,37px); color:#202a24; }
+  #dashboard .greeting-block p { margin-top:9px; font-size:12px; }
+  #dashboard .stats-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-bottom:24px; }
+  #dashboard #statsGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #dashboard .stat-card { min-height:126px; padding:24px 25px; border-radius:15px; box-shadow:0 4px 16px rgba(25,48,36,.035); transition:transform .18s ease,box-shadow .18s ease; }
+  #dashboard .stat-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(25,48,36,.07); }
+  #dashboard .stat-num { font-size:28px; }
+  #dashboard .stat-lbl { margin-top:11px; font-size:11px; }
+  #dashboard .quick-actions { gap:12px; margin-bottom:27px; }
+  #dashboard .quick-actions button { min-width:190px; min-height:46px; padding:0 22px; font-size:11px; }
+  #dashboard .panel { margin-bottom:22px; border-radius:16px; box-shadow:0 4px 16px rgba(25,48,36,.028); }
+  #dashboard .panel-head { min-height:62px; padding:18px 23px; }
+  #dashboard .panel-head h3 { font-size:14px; }
+  #dashboard .top-product-row { min-height:82px; padding:16px 23px; }
+  #dashboard .top-product-row img { width:52px; height:52px; }
+  #dashboard .community-card { margin-top:23px; padding:19px 22px; }
+}
+@media (min-width:768px) and (max-width:1024px) {
+  #dashboard > header { display:flex; min-height:68px; height:68px; padding:0 20px; }
+  #dashboard .desktop-header-label { display:flex; margin-right:auto; }
+  #dashboard .visit-store-btn { min-height:38px; padding:0 11px; font-size:10px; }
+  #dashboard > .dash-sidebar { top:68px; width:218px; }
+  #dashboard > .wrap { width:calc(100% - 218px); margin-left:218px; padding:28px 22px 60px; }
+}
+@media (max-width:767px) {
+  #dashboard .desktop-header-label, #dashboard .visit-store-btn { display:none; }
+}
 </style>
 
 </head>
@@ -697,7 +749,9 @@
     <div class="logo" style="display:flex; align-items:center; gap:8px;">
       <a href="explore.html" class="site-logo-text"><img src="etachop-logo.png" alt="EtaChop"></a>
     </div>
+    <div class="desktop-header-label"><span class="desktop-header-kicker">ESPACE VENDEUR</span><strong>Tableau de bord</strong></div>
     <div class="header-right">
+      <button class="visit-store-btn" type="button" onclick="if(currentStore?.slug) window.open('https://'+currentStore.slug+'.etachop.com','_blank','noopener'); else alert('Ta boutique sera disponible après le chargement de ton espace vendeur.');">↗ <span>Visiter ma boutique</span></button>
       <button class="logout-btn" onclick="logout()">Déconnexion</button>
     </div>
   </header>
