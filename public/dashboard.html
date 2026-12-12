@@ -193,7 +193,7 @@
 #dashboard .dash-sidebar .nav-item{width:100%;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;padding:11px 13px;margin:2px 0;border-radius:10px;color:#68716f;font-size:13px;font-weight:500;text-align:left}
 #dashboard .dash-sidebar .nav-item .nav-icon{width:20px;font-size:16px;text-align:center}
 #dashboard .dash-sidebar .nav-item.active{background:#fdebed;color:#c52d39;font-weight:700}#dashboard .dash-sidebar .nav-item:hover{background:#e9efed;color:#303936}
-#dashboard .wrap{display:block;box-sizing:border-box;width:calc(100% - 236px);max-width:none;min-width:0;margin:0 0 0 236px;padding:30px clamp(20px,3vw,48px) 70px}
+#dashboard .wrap{width:auto;max-width:none;margin:0 0 0 236px;padding:30px clamp(20px,3vw,48px) 70px}
 #dashboard .greeting-block{margin-bottom:22px}#dashboard .greeting-block h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,2.4vw,34px);font-weight:500;letter-spacing:-.7px;color:#171923}
 #dashboard .greeting-block p{font-size:13px;color:#89918f;opacity:1;margin-top:5px}
 #dashboard .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
@@ -212,28 +212,15 @@
 #dashboard .chart-range.active{background:#fcebed;border-color:#f5cdd1;color:#c52d39}#dashboard .chart-svg{width:100%;height:auto;display:block}#dashboard .chart-legend{font-size:11px;color:#8a9390;display:flex;gap:8px;align-items:center}
 #dashboard .chart-legend:before{content:'';width:8px;height:8px;border-radius:50%;background:#e63946;display:inline-block}#dashboard .analytics-empty{padding:42px 18px;text-align:center;color:#8b9491;font-size:12px;line-height:1.7}
 #dashboard .dash-sidebar .sidebar-bottom{border-top:1px solid #e0e7e4;margin-top:22px;padding-top:14px}
-#dashboard .product-head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#dashboard .eta-live-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
-#dashboard .eta-live-form{display:grid;gap:14px}
-#dashboard .eta-live-form>label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#525b58}
-#dashboard .eta-live-form input,#dashboard .eta-live-form textarea,#dashboard .eta-live-form select{width:100%;min-width:0;padding:12px;border:1px solid #dfe6e3;border-radius:10px;font:inherit;background:#fff}
-#dashboard .eta-live-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#dashboard .eta-live-two label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#525b58}
-#dashboard .eta-live-actions{display:flex;gap:10px;flex-wrap:wrap}
-#dashboard .eta-live-event{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid #edf0ef}
-#dashboard .eta-live-event>div:last-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#dashboard .eta-live-event h4{font-size:14px;margin-bottom:5px}
-#dashboard .eta-live-event p{font-size:12px;color:#89918f}
 @media(max-width:767px){#dashboard header{height:60px;min-height:60px;padding:0 15px}#dashboard .logo img{height:34px}#dashboard .dash-sidebar{display:none}
 #dashboard .wrap{margin:0;width:100%;padding:23px 15px calc(90px + env(safe-area-inset-bottom))}#dashboard .greeting-block h2{font-size:25px}#dashboard .greeting-block p{font-size:12px;line-height:1.55}
 #dashboard .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#dashboard .stat-card{padding:15px;min-height:91px;border-radius:13px}#dashboard .stat-num{font-size:20px}#dashboard .stat-lbl{font-size:10px}
 #dashboard .quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dashboard .quick-actions button{font-size:11px;padding:12px 8px;min-height:46px}#dashboard .panel-head{padding:14px 15px}#dashboard .panel-body{padding:14px}
 #dashboard .analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#dashboard .analytics-kpi{padding:14px}#dashboard .analytics-kpi .kpi-value{font-size:18px}#dashboard .chart-wrap{padding:14px 10px}
 #dashboard .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:85;background:rgba(255,255,255,.98);border-top:1px solid #e7ecea;padding:7px 3px calc(7px + env(safe-area-inset-bottom));justify-content:space-around}
-#dashboard .bottom-nav .nav-item{flex:1;min-width:0;padding:5px 1px;gap:4px;font-size:8px;color:#89928f}#dashboard .bottom-nav .nav-item .nav-icon{font-size:18px}#dashboard .bottom-nav .nav-item.active{color:#d53240}
-#dashboard .row2{grid-template-columns:1fr}#dashboard .eta-live-two{grid-template-columns:1fr}#dashboard .eta-live-event{align-items:flex-start;flex-direction:column}#dashboard .product-head-actions{width:100%}#dashboard .product-head-actions button{flex:1 1 145px}#dashboard .store-banner{padding:17px}#dashboard .table-scroll table{min-width:560px}}
-@media(min-width:768px) and (max-width:1100px){#dashboard .dash-sidebar{width:205px}#dashboard .wrap{width:calc(100% - 205px);margin-left:205px;padding:25px clamp(14px,2.2vw,24px) 60px}}
-@media(min-width:768px){#dashboard .tab-panel{width:100%;max-width:none;min-width:0}#dashboard .panel,#dashboard .stats-grid,#dashboard .quick-actions{max-width:none;width:100%}#dashboard .table-scroll{width:100%;max-width:100%;overflow-x:auto}}
+#dashboard .bottom-nav .nav-item{flex:1;min-width:0;padding:5px 1px;gap:4px;font-size:9px;color:#89928f}#dashboard .bottom-nav .nav-item .nav-icon{font-size:18px}#dashboard .bottom-nav .nav-item.active{color:#d53240}
+#dashboard .row2{grid-template-columns:1fr}#dashboard .store-banner{padding:17px}#dashboard .table-scroll table{min-width:560px}}
+@media(min-width:768px) and (max-width:1024px){#dashboard .dash-sidebar{width:205px}#dashboard .wrap{margin-left:205px;padding:25px 22px 60px}}
 
 
   /* EtaChop custom selects and international phone fields */
@@ -380,24 +367,175 @@
   body .form-card, body .panel-form{background:#fff;color:#26332e}
   body input, body textarea{color-scheme:light}
 
-
-#dashboard .eta-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 22px;align-items:stretch}
-#dashboard .eta-menu-tile{display:grid;grid-template-columns:42px minmax(0,1fr) 16px;align-items:center;gap:12px;min-height:82px;padding:14px;background:#fff;border:1px solid #e8eeeb;border-radius:14px;text-align:left;color:#202923;box-shadow:0 3px 12px rgba(20,45,35,.035);cursor:pointer}
-#dashboard .eta-menu-tile:hover{border-color:#e7aeb4;background:#fffdfd}
-#dashboard .eta-menu-icon{width:42px;height:42px;border-radius:12px;background:#fff0f1;color:#d53240;display:grid;place-items:center}
-#dashboard .eta-menu-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#dashboard .eta-menu-tile strong,#dashboard .eta-menu-tile small{display:block;min-width:0}
-#dashboard .eta-menu-tile strong{font-size:13px;font-weight:750;line-height:1.3}
-#dashboard .eta-menu-tile small{font-size:10px;color:#8a9490;margin-top:4px;line-height:1.35}
-#dashboard .eta-menu-tile>b{font-size:20px;color:#aab2ae;font-weight:400}
-#dashboard .eta-sale-row .sale-client{display:block;min-width:0}
-#dashboard .eta-sale-row .sale-client strong,#dashboard .eta-sale-row .sale-client small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#dashboard .eta-sale-row{grid-template-columns:48px minmax(110px,1.2fr) minmax(110px,1fr) auto}
-#dashboard .eta-balance-strip{border:1px solid #24483b}
-#dashboard .eta-balance-strip .eta-withdraw{min-width:110px}
-@media(max-width:700px){#dashboard .eta-menu-grid{grid-template-columns:1fr;gap:9px}#dashboard .eta-menu-tile{min-height:70px;padding:11px 13px}#dashboard .eta-sale-row{grid-template-columns:40px minmax(0,1fr) minmax(90px,.8fr);gap:8px;padding:11px 8px}#dashboard .eta-sale-row .sale-client{display:block}#dashboard .eta-sale-row .sale-client small{font-size:9px}#dashboard .eta-sale-price{grid-column:3;grid-row:1;text-align:right;font-size:11px}#dashboard .eta-sale-row>span:nth-child(2){grid-column:2;grid-row:1}#dashboard .eta-sale-row .sale-client{grid-column:2;grid-row:2}#dashboard .eta-sale-row>img{grid-column:1;grid-row:1 / span 2;width:38px;height:38px}#dashboard .eta-sale-row{grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:auto auto}}
-
 </style>
+
+<style id="etachop-desktop-refresh">
+/* EtaChop desktop workspace — Chariow-inspired information architecture, EtaChop identity */
+@media (min-width: 768px) {
+  #dashboard {
+    --eta-red: #e63946;
+    --eta-ink: #202522;
+    --eta-muted: #7c8782;
+    --eta-line: #e9eeeb;
+    min-height: 100vh;
+    background: #f5f7f6;
+    color: var(--eta-ink);
+  }
+  #dashboard > header {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    height: 72px;
+    min-height: 72px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 34px 0 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--eta-line);
+    box-shadow: 0 2px 10px rgba(25,45,35,.025);
+  }
+  #dashboard > header .site-logo-text img { height: 43px; width: auto; object-fit: contain; }
+  #dashboard > header .header-right { display:flex; align-items:center; gap:12px; }
+  #dashboard > header .logout-btn {
+    min-height: 40px;
+    padding: 0 17px;
+    border: 1px solid #e6eae8;
+    border-radius: 10px;
+    background: #fff;
+    color: #4e5954;
+    font: 600 12px Poppins, sans-serif;
+    transition: .18s ease;
+  }
+  #dashboard > header .logout-btn:hover { border-color:#f0b9bf; color:#c72f3c; background:#fffafb; }
+  #dashboard > .dash-sidebar {
+    position: fixed;
+    z-index: 110;
+    left: 0;
+    top: 72px;
+    bottom: 0;
+    width: 248px;
+    box-sizing: border-box;
+    padding: 25px 15px 22px;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-right: 1px solid var(--eta-line);
+    overflow-y: auto;
+  }
+  #dashboard .sidebar-caption {
+    padding: 0 12px 12px;
+    color: #9aa49f;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.35px;
+  }
+  #dashboard .dash-sidebar .nav-item {
+    width: 100%;
+    min-height: 43px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    margin: 3px 0;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #68736e;
+    font: 500 12px Poppins, sans-serif;
+    text-align: left;
+    transition: background .16s ease, color .16s ease, transform .16s ease;
+  }
+  #dashboard .dash-sidebar .nav-item .nav-icon {
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 20px;
+    color: #87918c;
+  }
+  #dashboard .dash-sidebar .nav-item .nav-icon svg { width:18px; height:18px; }
+  #dashboard .dash-sidebar .nav-item:hover { background:#f7f8f8; color:#303b35; transform:translateX(1px); }
+  #dashboard .dash-sidebar .nav-item.active {
+    background: #fff0f1;
+    color: #cf303e;
+    font-weight: 700;
+  }
+  #dashboard .dash-sidebar .nav-item.active .nav-icon { color:#d93442; }
+  #dashboard .dash-sidebar .sidebar-bottom { margin-top:auto; padding-top:17px; border-top:1px solid var(--eta-line); }
+  #dashboard > .wrap {
+    display: block;
+    position: relative;
+    box-sizing: border-box;
+    width: calc(100% - 248px);
+    max-width: none;
+    min-width: 0;
+    margin: 0 0 0 248px;
+    padding: 34px clamp(26px, 3.2vw, 58px) 72px;
+  }
+  #dashboard .tab-panel { width:100%; min-width:0; max-width:1500px; margin:0 auto; }
+  #dashboard .greeting-block { margin: 0 0 25px; }
+  #dashboard .greeting-block h2 { color:#202722; font:500 clamp(27px,2.25vw,35px) Georgia,'Times New Roman',serif; letter-spacing:-.6px; line-height:1.2; }
+  #dashboard .greeting-block p { margin-top:8px; color:#87918c; font:400 12px/1.65 Poppins,sans-serif; }
+  #dashboard .stats-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:0 0 22px; }
+  #dashboard #statsGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #dashboard .stat-card, #dashboard .analytics-kpi {
+    min-width:0;
+    min-height:112px;
+    box-sizing:border-box;
+    padding:21px 22px;
+    background:#fff;
+    border:1px solid #e9eeeb;
+    border-radius:15px;
+    box-shadow:0 3px 12px rgba(27,47,37,.025);
+  }
+  #dashboard .stat-num { color:#202722; font:700 clamp(21px,1.8vw,27px) Poppins,sans-serif; letter-spacing:-.5px; overflow-wrap:anywhere; }
+  #dashboard .stat-lbl { margin-top:9px; color:#89938e; font:500 11px Poppins,sans-serif; }
+  #dashboard .quick-actions { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 24px; }
+  #dashboard .quick-actions button { flex:0 1 auto; min-width:180px; min-height:44px; padding:0 20px; border-radius:10px; font:600 11px Poppins,sans-serif; }
+  #dashboard .btn-primary { background:#e63946; border-color:#e63946; box-shadow:0 5px 12px rgba(230,57,70,.12); }
+  #dashboard .btn-primary:hover { background:#ce2f3d; border-color:#ce2f3d; }
+  #dashboard .btn-ghost { border:1px solid #f0dadd; background:#fff; color:#b83240; }
+  #dashboard .panel { margin:0 0 20px; overflow:hidden; background:#fff; border:1px solid #e8eeeb; border-radius:15px; box-shadow:0 3px 12px rgba(27,47,37,.025); }
+  #dashboard .panel-head { min-height:56px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 21px; border-bottom:1px solid #edf1ef; }
+  #dashboard .panel-head h3 { color:#26312b; font:700 13px Poppins,sans-serif; }
+  #dashboard .panel-body { padding:20px 21px; }
+  #dashboard .top-product-row { min-height:76px; padding:14px 21px; gap:14px; }
+  #dashboard .top-product-row img { width:48px; height:48px; border-radius:10px; }
+  #dashboard .top-product-row .tp-name { color:#28332d; font-size:12px; }
+  #dashboard .top-product-row .tp-qty { color:#89938e; font-size:10px; }
+  #dashboard .top-product-row .tp-revenue { color:#303b35; font-size:12px; }
+  #dashboard .community-card { margin-top:20px; padding:17px 20px; border-radius:14px; }
+  #dashboard .analytics-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; margin:0 0 20px; }
+  #dashboard .analytics-kpi { min-height:100px; }
+  #dashboard .analytics-kpi .kpi-value { color:#202722; font-size:23px; }
+  #dashboard .analytics-kpi .kpi-label { color:#89938e; font-size:10px; }
+  #dashboard .chart-wrap { padding:20px 22px 15px; }
+  #dashboard .chart-toolbar { gap:7px; }
+  #dashboard .chart-range { padding:8px 12px; border-radius:8px; font-size:10px; }
+  #dashboard .table-scroll { width:100%; overflow-x:auto; }
+  #dashboard .table-scroll table { min-width:680px; }
+  #dashboard .table-scroll th { color:#89938e; background:#fafbfa!important; letter-spacing:.45px; }
+  #dashboard .table-scroll td, #dashboard .table-scroll th { padding:14px 17px!important; border-bottom:1px solid #edf1ef; }
+  #dashboard .row2 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  #dashboard .bottom-nav { display:none!important; }
+}
+@media (min-width:768px) and (max-width:1100px) {
+  #dashboard > .dash-sidebar { width:218px; }
+  #dashboard > .wrap { width:calc(100% - 218px); margin-left:218px; padding:28px 23px 60px; }
+  #dashboard .stats-grid, #dashboard #statsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #dashboard .stat-card { min-height:98px; padding:17px; }
+}
+@media (min-width:768px) and (max-width:850px) {
+  #dashboard .dash-sidebar .nav-item { font-size:11px; }
+  #dashboard .greeting-block h2 { font-size:27px; }
+}
+</style>
+
 </head>
 <body>
 
@@ -567,29 +705,13 @@
     <div class="sidebar-caption">Espace vendeur</div>
     <button class="nav-item active" data-tab="home" onclick="goToTab('home')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Accueil</button>
     <button class="nav-item" data-tab="sales" onclick="goToTab('sales')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14H4V5a1 1 0 0 1 1-1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Ventes</button>
-    <button class="nav-item" data-tab="analytics" onclick="goToTab('analytics')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7"/></svg></span>Statistiques</button>
-    <button class="nav-item" data-tab="live" onclick="goToTab('live')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m10 10 5 2.5-5 2.5zM8 3h8"/></svg></span>EtaChop Live</button>
     <button class="nav-item" data-tab="products" onclick="goToTab('products')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9"/></svg></span>Produits</button>
+    <button class="nav-item" data-tab="analytics" onclick="goToTab('analytics')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span>Statistiques</button>
+    <button class="nav-item" data-tab="balance" onclick="goToTab('balance')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.7-1.8-1-3-1-1.8 0-3 .9-3 2.2s1.2 2 3 2.3 3 .9 3 2.3-1.2 2.3-3.2 2.3c-1.2 0-2.4-.4-3.2-1.2M12 5.5v13"/></svg></span>Solde</button>
     <button class="nav-item" data-tab="menu" onclick="goToTab('menu')"><span class="nav-icon">☷</span>Ma boutique &amp; outils</button>
     <div class="sidebar-bottom"><div class="sidebar-caption">Compte</div><button class="nav-item" onclick="logout()"><span class="nav-icon">↪</span>Déconnexion</button></div>
   </aside>
   <div class="wrap">
-    <section class="tab-panel" data-tab="live" id="etaLivePanel">
-      <div class="greeting-block"><h2>EtaChop Live</h2><p>Crée et gère tes conférences, formations et ateliers en direct.</p></div>
-      <div class="eta-live-toolbar"><button class="btn btn-primary" type="button" onclick="etaShowLiveForm()">+ Créer un événement</button><button class="btn btn-ghost" type="button" onclick="etaLoadSellerLives()">Actualiser</button></div>
-      <div class="panel" id="etaLiveCreate" hidden><div class="panel-head"><h3>Nouvel événement</h3></div><div class="panel-body eta-live-form">
-        <label>Titre de l'événement<input id="etaLiveTitle" maxlength="180" placeholder="Ex. Formation marketing digital"></label>
-        <label>Description<textarea id="etaLiveDescription" rows="3" placeholder="Présente ton événement"></textarea></label>
-        <div class="eta-live-two"><label>Type<select id="etaLiveType"><option value="training">Formation</option><option value="webinar">Webinaire</option><option value="workshop">Atelier</option><option value="consultation">Consultation</option></select></label><label>Accès<select id="etaLiveAccess" onchange="document.getElementById('etaLivePriceWrap').hidden=this.value!=='paid'"><option value="free">Gratuit</option><option value="paid">Payant</option></select></label></div>
-        <label id="etaLivePriceWrap" hidden>Prix (devise de ta boutique)<input id="etaLivePrice" type="number" min="200" step="1" placeholder="Ex. 5000"></label>
-        <div class="eta-live-two"><label>Date et heure de début<input id="etaLiveStart" type="datetime-local"></label><label>Date et heure de fin<input id="etaLiveEnd" type="datetime-local"></label></div>
-        <div class="eta-live-two"><label>Capacité<input id="etaLiveCapacity" type="number" min="1" placeholder="Illimitée"></label><label>Visibilité<select id="etaLiveVisibility"><option value="public">Publique</option><option value="unlisted">Non répertoriée</option><option value="private">Privée</option></select></label></div>
-        <label class="eta-live-check"><input id="etaLiveRecording" type="checkbox" checked> Autoriser l'enregistrement</label>
-        <div class="eta-live-actions"><button class="btn btn-ghost" type="button" onclick="etaShowLiveForm(false)">Annuler</button><button class="btn btn-primary" id="etaLiveSave" type="button" onclick="etaCreateSellerLive()">Créer l'événement</button></div><p id="etaLiveMessage" role="status"></p>
-      </div></div>
-      <div class="panel"><div class="panel-head"><h3>Mes événements</h3></div><div class="panel-body" id="etaLiveList"><div class="empty">Chargement des événements…</div></div></div>
-    </section>
-
 
     <!-- ONGLET ACCUEIL -->
     <div class="tab-panel active" data-tab="home">
@@ -604,7 +726,6 @@
       </div>
       <div class="quick-actions">
         <button class="btn btn-primary" onclick="goToTab('products')">+ Ajouter un produit</button>
-        <button class="btn btn-ghost" onclick="goToTab('live');etaShowLiveForm(true)">＋ Créer un Live</button>
         <button class="btn btn-ghost" onclick="goToTab('menu'); setTimeout(()=>document.getElementById('promoCodeInput')?.scrollIntoView({behavior:'smooth'}), 100);">🏷️ Créer une promo</button>
       </div>
       <div class="panel">
@@ -636,9 +757,9 @@
 
     <!-- ONGLET MENU (boutique, réputation, promo, livraison) -->
     <div class="tab-panel" data-tab="menu">
-    <div class="eta-menu-grid" aria-label="Menu et outils EtaChop">
-      <button class="eta-menu-tile" type="button" onclick="goToTab('analytics')"><span class="eta-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7"/></svg></span><span><strong>Statistiques</strong><small>Ventes, visites et clients</small></span><b>›</b></button>
-      <button class="eta-menu-tile" type="button" onclick="showMenuTools()"><span class="eta-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3zM8 20v-6h8v6"/></svg></span><span><strong>Ma boutique</strong><small>Apparence et lien de boutique</small></span><b>›</b></button>
+    <div class="eta-subnav" aria-label="Raccourcis du menu">
+      <button type="button" onclick="goToTab('settings')"><span>⌘</span>Clé API</button>
+      <button type="button" onclick="showMenuTools()"><span>🏪</span>Ma boutique &amp; outils</button>
     </div>
     <div class="menu-content" id="menuToolsMain">
     <div class="store-banner" id="storeBanner">
@@ -766,9 +887,9 @@
     <!-- ONGLET PRODUITS -->
     <div class="tab-panel" data-tab="products">
     <div class="panel" id="productCreatePanel">
-      <div class="panel-head" style="gap:12px;flex-wrap:wrap;"><div><h3>Mes produits</h3><div style="font-size:12px;color:#89918f;margin-top:4px;">Gère tes produits et leurs fichiers</div></div><div class="product-head-actions"><button class="btn btn-primary" type="button" id="toggleProductFormBtn" onclick="toggleProductForm(true)" style="padding:11px 16px;font-size:12px;">+ Ajouter un produit</button><button class="btn btn-ghost" type="button" onclick="goToTab('live');etaShowLiveForm(true)" style="padding:11px 16px;font-size:12px;">＋ Créer un événement Live</button></div></div>
+      <div class="panel-head" style="gap:12px;flex-wrap:wrap;"><div><h3>Mes produits</h3><div style="font-size:12px;color:#89918f;margin-top:4px;">Gère tes produits et leurs fichiers</div></div><button class="btn btn-primary" type="button" id="toggleProductFormBtn" onclick="toggleProductForm(true)" style="padding:11px 16px;font-size:12px;">+ Ajouter un produit</button></div>
       <div class="panel-body" id="productFormBody" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;"><strong id="productFormTitle">Nouveau produit</strong><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost" onclick="goToTab('live');etaShowLiveForm(true)">＋ Créer un Live</button><button type="button" class="btn btn-ghost" onclick="toggleProductForm(false)">Fermer</button></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;"><strong id="productFormTitle">Nouveau produit</strong><button type="button" class="btn btn-ghost" onclick="toggleProductForm(false)">Fermer</button></div>
         <label class="upload-zone" id="uploadZone">
           <div id="uploadPlaceholder">
             <div style="font-size:2.4rem; margin-bottom:8px; line-height:1;">📷</div>
@@ -830,13 +951,7 @@
         </div>
         <div class="field" id="watermarkCreateWrap" style="display:none;border:1px solid #e8eeeb;border-radius:12px;padding:14px;">
           <label style="display:flex;align-items:center;gap:10px;opacity:1;"><input type="checkbox" id="pWatermarkEnabled" style="width:18px;height:18px;accent-color:var(--primary);"> Ajouter un filigrane personnalisé au PDF</label>
-          <div style="font-size:12px;color:#7b8582;line-height:1.6;margin-top:7px;">Ajoute un filigrane sur toutes les pages du PDF téléchargé.</div>
-          <div style="height:1px;background:#e8eeeb;margin:12px 0;"></div>
-          <label style="display:flex;align-items:center;gap:10px;opacity:1;margin-bottom:9px;"><input type="checkbox" id="pLicensePageEnabled" style="width:18px;height:18px;accent-color:var(--primary);"> Ajouter une première page de licence personnalisée</label>
-          <div style="font-size:12px;color:#7b8582;margin:0 0 9px 28px;">La licence sera placée avant le document original.</div>
-          <label style="display:flex;align-items:center;gap:10px;opacity:1;margin:7px 0 7px 28px;"><input type="checkbox" id="pLicenseShowSeller" checked style="width:17px;height:17px;accent-color:var(--primary);"> Afficher les informations vendeur</label>
-          <label style="display:flex;align-items:center;gap:10px;opacity:1;margin:7px 0 7px 28px;"><input type="checkbox" id="pLicenseShowCustomer" checked style="width:17px;height:17px;accent-color:var(--primary);"> Afficher les informations client</label>
-          <label style="display:flex;align-items:center;gap:10px;opacity:1;margin:7px 0 0 28px;"><input type="checkbox" id="pLicenseShowLogo" checked style="width:17px;height:17px;accent-color:var(--primary);"> Afficher le logo de la boutique</label>
+          <div style="font-size:12px;color:#7b8582;line-height:1.6;margin-top:7px;">EtaChop ajoutera automatiquement sur chaque copie téléchargée le nom du client, ses coordonnées, le nom de ta boutique et la référence de commande. Disponible pour les fichiers PDF.</div>
         </div>
         <div class="field">
           <label>Prix promotionnel (FCFA) — facultatif</label>
@@ -1113,8 +1228,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     <button class="nav-item active" data-tab="home" onclick="goToTab('home')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Accueil</button>
     <button class="nav-item" data-tab="products" onclick="goToTab('products')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9"/></svg></span>Produits</button>
     <button class="nav-item" data-tab="sales" onclick="goToTab('sales')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14H4V5a1 1 0 0 1 1-1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Ventes</button>
-    <button class="nav-item" data-tab="live" onclick="goToTab('live')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m10 10 5 2.5-5 2.5zM8 3h8"/></svg></span>Live</button>
-    <button class="nav-item" data-tab="analytics" onclick="goToTab('analytics')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M7 15l4-4 3 2 6-7"/></svg></span>Stats</button>
+    <button class="nav-item" data-tab="balance" onclick="goToTab('balance')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.7-1.8-1-3-1-1.8 0-3 .9-3 2.2s1.2 2 3 2.3 3 .9 3 2.3-1.2 2.3-3.2 2.3c-1.2 0-2.4-.4-3.2-1.2M12 5.5v13"/></svg></span>Solde</button>
     <button class="nav-item" data-tab="menu" onclick="goToTab('menu')"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Menu</button>
   </div>
 </div>
@@ -1153,13 +1267,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     </div>
     <div class="field" id="editWatermarkWrap" style="display:none;border:1px solid #e8eeeb;border-radius:12px;padding:14px;">
       <label style="display:flex;align-items:center;gap:10px;opacity:1;"><input type="checkbox" id="editWatermarkEnabled" style="width:18px;height:18px;accent-color:var(--primary);"> Ajouter un filigrane personnalisé au PDF</label>
-      <div style="font-size:12px;color:#7b8582;line-height:1.6;margin-top:7px;">Ajoute un filigrane sur toutes les pages du PDF téléchargé.</div>
-      <div style="height:1px;background:#e8eeeb;margin:12px 0;"></div>
-      <label style="display:flex;align-items:center;gap:10px;opacity:1;margin-bottom:9px;"><input type="checkbox" id="editLicensePageEnabled" style="width:18px;height:18px;accent-color:var(--primary);"> Ajouter une première page de licence personnalisée</label>
-      <div style="font-size:12px;color:#7b8582;margin:0 0 9px 28px;">La licence sera placée avant le document original.</div>
-      <label style="display:flex;align-items:center;gap:10px;opacity:1;margin:7px 0 7px 28px;"><input type="checkbox" id="editLicenseShowSeller" checked style="width:17px;height:17px;accent-color:var(--primary);"> Afficher les informations vendeur</label>
-      <label style="display:flex;align-items:center;gap:10px;opacity:1;margin:7px 0 7px 28px;"><input type="checkbox" id="editLicenseShowCustomer" checked style="width:17px;height:17px;accent-color:var(--primary);"> Afficher les informations client</label>
-      <label style="display:flex;align-items:center;gap:10px;opacity:1;margin:7px 0 0 28px;"><input type="checkbox" id="editLicenseShowLogo" checked style="width:17px;height:17px;accent-color:var(--primary);"> Afficher le logo de la boutique</label>
+      <div style="font-size:12px;color:#7b8582;line-height:1.6;margin-top:7px;">Nom et coordonnées du client, nom de la boutique et référence de commande sur chaque copie PDF.</div>
     </div>
     <div class="field">
       <label>Prix (FCFA)</label>
@@ -2230,10 +2338,8 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
     document.querySelectorAll(`.tab-panel[data-tab="${tabName}"]`).forEach(el => el.classList.add('active'));
     document.querySelectorAll('.nav-item[data-tab]').forEach(el => el.classList.toggle('active', el.dataset.tab === tabName));
-    if(tabName === 'live') etaLoadSellerLives();
     if(tabName === 'menu') document.querySelectorAll('.menu-content').forEach(el=>el.classList.remove('menu-content-active'));
-    if(tabName === 'analytics') { if(typeof window.etaLoadAnalytics==='function') window.etaLoadAnalytics(); }
-    if(tabName === 'sales' && typeof window.etaOpenSales==='function') { window.etaOpenSales(); }
+    if(tabName === 'analytics') loadAnalytics();
     if(tabName === 'settings') { initEtaDeveloperPanel(); showDeveloperSection('keys', document.querySelector('.developer-tile')); }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2322,10 +2428,10 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
 
       currentAvailableBalance = vendorShare - totalPaidOut - pendingWithdrawals;
 
-      document.getElementById('statTotalSales').textContent = (window.etaSellerMoney?window.etaSellerMoney(totalSales):totalSales.toLocaleString('fr-FR')+' FCFA');
-      document.getElementById('statCommission').textContent = (window.etaSellerMoney?window.etaSellerMoney(totalSales-vendorShare):(totalSales-vendorShare).toLocaleString('fr-FR')+' FCFA');
-      document.getElementById('statPaidOut').textContent = (window.etaSellerMoney?window.etaSellerMoney(totalPaidOut):totalPaidOut.toLocaleString('fr-FR')+' FCFA');
-      document.getElementById('statBalanceOwed').textContent = (window.etaSellerMoney?window.etaSellerMoney(currentAvailableBalance):currentAvailableBalance.toLocaleString('fr-FR')+' FCFA');
+      document.getElementById('statTotalSales').textContent = totalSales.toLocaleString('fr-FR') + ' F';
+      document.getElementById('statCommission').textContent = (totalSales - vendorShare).toLocaleString('fr-FR') + ' F';
+      document.getElementById('statPaidOut').textContent = totalPaidOut.toLocaleString('fr-FR') + ' F';
+      document.getElementById('statBalanceOwed').textContent = currentAvailableBalance.toLocaleString('fr-FR') + ' FCFA';
 
       const historyEl = document.getElementById('payoutsHistory');
       if(payouts.length === 0){
@@ -2465,8 +2571,8 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
 
       const uniqueCustomers = new Set(orders.map(o => o.customer_phone)).size;
 
-      document.getElementById('statTotalRevenue').textContent = (window.etaSellerMoney?window.etaSellerMoney(totalRevenue):totalRevenue.toLocaleString('fr-FR')+' FCFA');
-      document.getElementById('statRevenue7d').textContent = (window.etaSellerMoney?window.etaSellerMoney(revenue7d):revenue7d.toLocaleString('fr-FR')+' FCFA');
+      document.getElementById('statTotalRevenue').textContent = totalRevenue.toLocaleString('fr-FR') + ' F';
+      document.getElementById('statRevenue7d').textContent = revenue7d.toLocaleString('fr-FR') + ' F';
       document.getElementById('statUniqueCustomers').textContent = uniqueCustomers;
 
       // Top 5 produits les plus vendus (sur les commandes payées)
@@ -2494,7 +2600,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
               <div class="tp-name">${p.name}</div>
               <div class="tp-qty">${p.qty} vendu${p.qty>1?'s':''}</div>
             </div>
-            <div class="tp-revenue">${window.etaSellerMoney?window.etaSellerMoney(p.revenue):p.revenue.toLocaleString('fr-FR')+' FCFA'}</div>
+            <div class="tp-revenue">${p.revenue.toLocaleString('fr-FR')} F</div>
           </div>
         `;
       }).join('');
@@ -2757,7 +2863,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
       msg.textContent = "Ajoute le fichier à livrer pour ce produit numérique."; msg.className = "form-msg err"; msg.style.display = "block";
       return;
     }
-    if(selectedProductType==='digital' && (document.getElementById('pWatermarkEnabled').checked || document.getElementById('pLicensePageEnabled').checked) && !/\.pdf$/i.test(selectedDigitalFile?.name||'')){
+    if(selectedProductType==='digital' && document.getElementById('pWatermarkEnabled').checked && !/\.pdf$/i.test(selectedDigitalFile?.name||'')){
       msg.textContent="Le filigrane personnalisé est disponible uniquement pour les fichiers PDF.";msg.className="form-msg err";msg.style.display="block";return;
     }
     btn.disabled = true; btn.textContent = "Publication…"; msg.style.display = "none";
@@ -2814,10 +2920,6 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
           image_url: imageUrl, extra_image_urls: extraUrls,
           product_type: selectedProductType, file_url: digitalFileUrl,
           watermark_enabled: selectedProductType === 'digital' && document.getElementById('pWatermarkEnabled').checked,
-          license_page_enabled: selectedProductType === 'digital' && document.getElementById('pLicensePageEnabled').checked,
-          license_show_seller: document.getElementById('pLicenseShowSeller').checked,
-          license_show_customer: document.getElementById('pLicenseShowCustomer').checked,
-          license_show_logo: document.getElementById('pLicenseShowLogo').checked,
           promo_price_fcfa: document.getElementById('pPromoPrice').value ? parseInt(document.getElementById('pPromoPrice').value,10) : null,
           offer_starts_at: document.getElementById('pOfferStart').value ? new Date(document.getElementById('pOfferStart').value).toISOString() : null,
           offer_expires_at: document.getElementById('pOfferEnd').value ? new Date(document.getElementById('pOfferEnd').value).toISOString() : null,
@@ -2883,7 +2985,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
           <img src="${p.image_url}" alt="${p.name}">
           <div class="pc-body">
             <h4>${p.name}</h4>
-            <div class="price">${Number(p.price_fcfa)===0?'Gratuit':(window.etaSellerMoney?window.etaSellerMoney(Number(p.price_fcfa)):Number(p.price_fcfa).toLocaleString('fr-FR')+' FCFA')}</div>
+            <div class="price">${Number(p.price_fcfa)===0?'Gratuit':Number(p.price_fcfa).toLocaleString('fr-FR')+' FCFA'}</div>
             <div style="font-size:0.72rem; font-weight:700; margin-bottom:8px; color:${p.stock_quantity > 5 ? '#059669' : p.stock_quantity > 0 ? '#EA580C' : '#DC2626'};">
               ${p.stock_quantity > 0 ? `${p.stock_quantity} en stock` : 'Rupture de stock'}
             </div>
@@ -2954,10 +3056,6 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     editDigitalPriceMode=Number(p.price_fcfa)===0?'free':'paid';
     setEditDigitalPriceMode(editDigitalPriceMode);
     document.getElementById('editWatermarkEnabled').checked=!!p.watermark_enabled;
-    document.getElementById('editLicensePageEnabled').checked=!!p.license_page_enabled;
-    document.getElementById('editLicenseShowSeller').checked=p.license_show_seller!==false;
-    document.getElementById('editLicenseShowCustomer').checked=p.license_show_customer!==false;
-    document.getElementById('editLicenseShowLogo').checked=p.license_show_logo!==false;
     selectedEditDigitalFile=null;
     document.getElementById('editDigitalFileInput').value='';
     document.getElementById('editDigitalFileName').textContent=p.file_url?'Fichier numérique déjà enregistré. Choisis un fichier uniquement pour le remplacer.':'Aucun fichier enregistré.';
@@ -3061,7 +3159,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
       msg.textContent = "Nom et prix obligatoires."; msg.style.display = "block"; msg.style.color = "#DC2626";
       return;
     }
-    if(editingProductType==='digital' && (document.getElementById('editWatermarkEnabled').checked || document.getElementById('editLicensePageEnabled').checked) && selectedEditDigitalFile && !/\.pdf$/i.test(selectedEditDigitalFile.name)){
+    if(editingProductType==='digital' && document.getElementById('editWatermarkEnabled').checked && selectedEditDigitalFile && !/\.pdf$/i.test(selectedEditDigitalFile.name)){
       msg.textContent="Le filigrane personnalisé est disponible uniquement pour les fichiers PDF.";msg.style.display="block";msg.style.color="#DC2626";return;
     }
     btn.disabled = true; btn.textContent = "Enregistrement…";
@@ -3071,10 +3169,6 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
         stock_quantity: editingProductType === 'digital' ? 999999 : (parseInt(stock,10) || 0),
         description, product_type: editingProductType,
         watermark_enabled: editingProductType==='digital' && document.getElementById('editWatermarkEnabled').checked,
-        license_page_enabled: editingProductType==='digital' && document.getElementById('editLicensePageEnabled').checked,
-        license_show_seller: document.getElementById('editLicenseShowSeller').checked,
-        license_show_customer: document.getElementById('editLicenseShowCustomer').checked,
-        license_show_logo: document.getElementById('editLicenseShowLogo').checked,
         promo_price_fcfa: document.getElementById('editPromoPrice').value ? parseInt(document.getElementById('editPromoPrice').value,10) : null,
         offer_starts_at: document.getElementById('editOfferStart').value ? new Date(document.getElementById('editOfferStart').value).toISOString() : null,
         offer_expires_at: document.getElementById('editOfferEnd').value ? new Date(document.getElementById('editOfferEnd').value).toISOString() : null,
@@ -3089,7 +3183,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
         if(!dRes.ok)throw new Error("Échec de l'upload du fichier numérique");
         updateBody.file_url=dPath;
       }
-      if(editingProductType!=='digital'){updateBody.file_url=null;updateBody.watermark_enabled=false;updateBody.license_page_enabled=false;}
+      if(editingProductType!=='digital'){updateBody.file_url=null;updateBody.watermark_enabled=false;}
       if(selectedEditPhotoFile){
         const ext = (selectedEditPhotoFile.name.split('.').pop() || 'jpg').toLowerCase();
         const fileName = `${currentStore.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
@@ -3434,36 +3528,6 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     if(sandbox)sandbox.textContent=ETA_API_FUNCTION;
   }
 
-  // ---------- EtaChop Live vendeur (API existante) ----------
-  const ETA_LIVE_API = `${SUPABASE_URL}/functions/v1/live-api`;
-  async function etaLiveRequest(action, payload={}){
-    const token=session?.access_token; if(!token) throw new Error('Session vendeur expirée. Reconnecte-toi.');
-    const r=await fetch(ETA_LIVE_API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${token}`},body:JSON.stringify({action,...payload})});
-    const d=await r.json().catch(()=>({error:'Réponse serveur invalide'})); if(!r.ok) throw new Error(d.error||'Une erreur est survenue.'); return d;
-  }
-  function etaShowLiveForm(show=true){const el=document.getElementById('etaLiveCreate');if(el)el.hidden=!show;}
-  function etaDateLabel(v){try{return new Date(v).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});}catch{return v||'';}}
-  async function etaLoadSellerLives(){
-    const box=document.getElementById('etaLiveList');if(!box)return;box.innerHTML='<div class="empty">Chargement…</div>';
-    try{const d=await etaLiveRequest('list-mine');const events=d.events||[];if(!events.length){box.innerHTML='<div class="empty">Tu n’as pas encore créé d’événement Live.</div>';return;}
-      box.innerHTML=events.map(e=>`<div class="eta-live-event"><div><h4>${etaEscapeHtml(e.title||'Événement sans titre')}</h4><p>${etaDateLabel(e.starts_at)} · ${e.access_type==='paid'?'Payant':'Gratuit'} · ${etaEscapeHtml(e.status||'')}</p></div><div><span class="status-tag ${e.status==='live'?'paid':''}">${etaEscapeHtml(e.status||'')}</span>${e.access_type==='paid'&&e.product_id?`<a class="btn btn-ghost" href="/store.html?p=${encodeURIComponent(e.product_id)}" target="_blank" rel="noopener">Voir le produit</a>`:''}<a class="btn btn-primary" href="/live.html?event=${encodeURIComponent(e.id)}" target="_blank" rel="noopener">Ouvrir le Live</a></div></div>`).join('');
-    }catch(e){box.innerHTML=`<div class="empty">${etaEscapeHtml(e.message)}</div>`;}
-  }
-  function etaEscapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  async function etaCreateSellerLive(){
-    const msg=document.getElementById('etaLiveMessage'),btn=document.getElementById('etaLiveSave');
-    const val=id=>document.getElementById(id)?.value||'';
-    const start=new Date(val('etaLiveStart')),end=new Date(val('etaLiveEnd'));
-    const access=val('etaLiveAccess');const price=Number(val('etaLivePrice')||0);
-    if(val('etaLiveTitle').trim().length<3){msg.textContent='Indique un titre de 3 caractères minimum.';return;}
-    if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start){msg.textContent='Vérifie les dates de début et de fin.';return;}
-    if(access==='paid'&&(!Number.isInteger(price)||price<200)){msg.textContent='Le prix minimum est de 200 dans la devise de ta boutique.';return;}
-    btn.disabled=true;btn.textContent='Création…';msg.textContent='';
-    try{await etaLiveRequest('create-event',{title:val('etaLiveTitle').trim(),description:val('etaLiveDescription').trim(),event_type:val('etaLiveType'),access_type:access,price_amount:access==='paid'?price:0,starts_at:start.toISOString(),ends_at:end.toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Brazzaville',capacity:val('etaLiveCapacity')?Number(val('etaLiveCapacity')):null,audience_mode:'interactive',visibility:val('etaLiveVisibility'),recording_enabled:document.getElementById('etaLiveRecording').checked,publish:true});
-      msg.style.color='#087443';msg.textContent='Événement créé avec succès.';['etaLiveTitle','etaLiveDescription','etaLivePrice','etaLiveStart','etaLiveEnd','etaLiveCapacity'].forEach(id=>document.getElementById(id).value='');etaShowLiveForm(false);await etaLoadSellerLives();
-    }catch(e){msg.style.color='#b42332';msg.textContent=e.message;}finally{btn.disabled=false;btn.textContent='Créer l’événement';}
-  }
-
   // ---------- Init ----------
   // Les liens de la page d'accueil transmettent ?auth=login ou ?auth=signup.
   // Une demande explicite de connexion affiche toujours le formulaire de connexion.
@@ -3667,120 +3731,6 @@ if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 .eta-cal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:13px}.eta-cal-actions button{border-radius:9px;padding:9px 13px;font:600 11px Poppins,sans-serif;border:1px solid #e5eae7;background:#fff;color:#5b665f}.eta-cal-actions .apply{background:#e63946;border-color:#e63946;color:#fff}
 @media(max-width:480px){.eta-calendar{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 28px));z-index:2147483602}.eta-cal-day{height:38px}}
 
-
-/* === EtaChop : correctif de largeur ordinateur et navigation === */
-@media (min-width: 768px) {
-  html, body { width:100%; min-width:0; }
-  body { padding-bottom:0 !important; }
-  #dashboard { width:100%; min-height:100vh; overflow-x:clip; }
-  #dashboard > header {
-    width:100%; min-width:0; left:0; right:0;
-    display:flex; flex-wrap:nowrap;
-  }
-  #dashboard .dash-sidebar {
-    width:248px !important;
-    min-width:248px;
-    top:68px; bottom:0; left:0;
-    overflow-y:auto; overflow-x:hidden;
-  }
-  #dashboard .wrap {
-    display:block !important;
-    width:calc(100% - 248px) !important;
-    max-width:none !important;
-    min-width:0 !important;
-    margin:0 0 0 248px !important;
-    padding:30px clamp(24px, 3vw, 52px) 72px !important;
-  }
-  #dashboard .wrap > .tab-panel,
-  #dashboard .wrap > section,
-  #dashboard .wrap .panel,
-  #dashboard .wrap .store-banner,
-  #dashboard .wrap .dashboard-welcome {
-    width:100%;
-    max-width:none;
-    min-width:0;
-  }
-  #dashboard .stats-grid,
-  #dashboard .analytics-kpis,
-  #dashboard .eta-kpis {
-    width:100%;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-  }
-  #dashboard .quick-actions { width:100%; }
-  #dashboard .quick-actions > * { min-width:0; }
-  #dashboard .panel-body,
-  #dashboard .panel-head { min-width:0; }
-  #dashboard .table-scroll { max-width:100%; }
-  #dashboard .dash-sidebar .nav-item { min-height:42px; }
-  #dashboard .dash-sidebar .nav-item .nav-icon {
-    width:22px; min-width:22px; height:22px;
-    display:inline-flex; align-items:center; justify-content:center;
-  }
-  #dashboard .dash-sidebar .nav-item .nav-icon svg {
-    width:19px; height:19px; display:block;
-    fill:none; stroke:currentColor; stroke-width:1.8;
-    stroke-linecap:round; stroke-linejoin:round;
-  }
-}
-@media (min-width: 1200px) {
-  #dashboard .dash-sidebar { width:260px !important; min-width:260px; }
-  #dashboard .wrap {
-    width:calc(100% - 260px) !important;
-    margin-left:260px !important;
-    padding-left:clamp(36px,4vw,68px) !important;
-    padding-right:clamp(36px,4vw,68px) !important;
-  }
-}
-@media (min-width: 768px) and (max-width: 900px) {
-  #dashboard .dash-sidebar { width:210px !important; min-width:210px; }
-  #dashboard .wrap {
-    width:calc(100% - 210px) !important;
-    margin-left:210px !important;
-    padding:24px 20px 60px !important;
-  }
-  #dashboard .stats-grid,
-  #dashboard .analytics-kpis,
-  #dashboard .eta-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
-@media (max-width: 767px) {
-  #dashboard .dash-sidebar { display:none !important; }
-  #dashboard .wrap {
-    display:block !important;
-    width:100% !important;
-    max-width:none !important;
-    margin:0 !important;
-    padding-left:15px !important;
-    padding-right:15px !important;
-  }
-  #dashboard .bottom-nav { display:flex !important; }
-}
-
-
-/* EtaChop dashboard: layout correction across desktop-mode mobile browsers */
-#dashboard{width:100%;min-width:0;overflow-x:hidden;box-sizing:border-box}
-#dashboard *,#dashboard *::before,#dashboard *::after{box-sizing:border-box}
-#dashboard .dash-sidebar{width:248px}
-#dashboard .wrap{display:block;width:calc(100% - 248px)!important;max-width:none!important;margin-left:248px!important;margin-right:0!important;min-width:0;padding-left:clamp(18px,3vw,46px);padding-right:clamp(18px,3vw,46px)}
-#dashboard .tab-panel{width:100%;min-width:0}
-#dashboard .tab-panel:not(.active){display:none!important}
-#dashboard .tab-panel.active{display:block!important}
-#dashboard .panel,#dashboard .stats-grid,#dashboard .quick-actions{min-width:0;max-width:100%}
-#dashboard .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-#dashboard .sales-layout,#dashboard .sales-grid,#dashboard .sales-content{min-width:0;max-width:100%}
-#dashboard .eta-live-toolbar,#dashboard .eta-live-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-#dashboard .eta-live-form{display:grid;gap:14px}
-#dashboard .eta-live-form label{display:grid;gap:7px;font-size:12px;font-weight:600;color:#4b5563}
-#dashboard .eta-live-form input:not([type=checkbox]),#dashboard .eta-live-form textarea,#dashboard .eta-live-form select{width:100%;min-width:0;padding:12px;border:1px solid #e1e7e5;border-radius:10px;background:#fff;color:#171923;font:inherit}
-#dashboard .eta-live-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#dashboard .eta-live-check{display:flex;align-items:center;gap:9px}
-#dashboard .eta-live-check input{width:18px;height:18px}
-#dashboard .eta-live-event{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #edf0ef}
-#dashboard .eta-live-event:last-child{border-bottom:0}
-#dashboard .eta-live-event h4{margin:0 0 5px;font-size:14px}
-#dashboard .eta-live-event p{margin:0;color:#89918f;font-size:12px}
-#dashboard #etaLiveMessage{font-size:12px;color:#b42332;margin:0}
-@media(max-width:767px){#dashboard .dash-sidebar{display:none}#dashboard .wrap{width:100%!important;margin:0!important;padding:20px 15px calc(90px + env(safe-area-inset-bottom))!important}#dashboard .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard .eta-live-two{grid-template-columns:1fr}}
-@media(min-width:768px) and (max-width:1100px){#dashboard .dash-sidebar{width:210px}#dashboard .wrap{width:calc(100% - 210px)!important;margin-left:210px!important;padding-left:20px;padding-right:20px}}
 </style>
 <div class="eta-dialog-backdrop" id="etaDialogBackdrop" aria-hidden="true"><section class="eta-dialog-card" role="dialog" aria-modal="true" aria-labelledby="etaDialogTitle">
 <div class="eta-dialog-mark"></div><h3 class="eta-dialog-title" id="etaDialogTitle">EtaChop</h3><p class="eta-dialog-message" id="etaDialogMessage"></p>
@@ -3854,135 +3804,350 @@ removeBulb(document);new MutationObserver(records=>records.forEach(r=>r.addedNod
 
 
 <script>
-/* EtaChop Analytics + Sales workspace */
+/* EtaChop — Statistiques vendeur et affichage des devises intégrées directement au tableau de bord. */
 (() => {
- 'use strict';
- const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
- const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const money=v=>(Number(v||0)*moneyRate).toLocaleString('fr-FR',{maximumFractionDigits:moneyCode==='USD'?2:0})+' '+({XAF:'FCFA',XOF:'FCFA',CDF:'CDF',USD:'USD'}[moneyCode]||moneyCode);
- const paidStatuses=['confirmed','preparing','shipped','delivered'];
- const paidPayment=['paid','success','successful','confirmed','completed','succeeded','approved'];
- const badPayment=['failed','failure','declined','expired','error'];
- const abandonPayment=['abandoned','aborted','cancelled','canceled'];
- const flagMap={CG:'🇨🇬',CD:'🇨🇩',CM:'🇨🇲',GA:'🇬🇦',CI:'🇨🇮',SN:'🇸🇳',FR:'🇫🇷',US:'🇺🇸',NG:'🇳🇬',BJ:'🇧🇯',TG:'🇹🇬',ML:'🇲🇱',BF:'🇧🇫',NE:'🇳🇪',MA:'🇲🇦',GB:'🇬🇧',CA:'🇨🇦',BE:'🇧🇪',DE:'🇩🇪'};
- let orders=[],views=[],payouts=[],pendingWithdrawals=[],salesFilter='all',salesPage=1,clientFilter='all',analyticsTab='summary',searchText='',moneyRate=1,moneyCode='XAF';
- const headers=()=>({apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${session.access_token}`});
- window.etaSellerMoney=(value)=>{const code=String(currentStore?.currency_code||'XAF').toUpperCase();const rate=Number(window.etaSellerFxRate||1);const labels={XAF:'FCFA',XOF:'FCFA',CDF:'Franc congolais',USD:'USD',GHS:'GHS',KES:'KES',NGN:'NGN',GNF:'GNF',TZS:'TZS',UGX:'UGX',RWF:'RWF',MWK:'MWK',MZN:'MZN',SLE:'SLE'};return (Number(value||0)*rate).toLocaleString('fr-FR',{maximumFractionDigits:code==='USD'?2:0})+' '+(labels[code]||code);};
+  'use strict';
 
- const paid=o=>{const ps=Array.isArray(o.dp_payments)?o.dp_payments:[];return paidStatuses.includes(String(o.status||'').toLowerCase())||ps.some(p=>paidPayment.includes(String(p.status||'').toLowerCase()));};
- const abandoned=o=>{const ps=Array.isArray(o.dp_payments)?o.dp_payments:[];return abandonPayment.includes(String(o.status||'').toLowerCase())||ps.some(p=>abandonPayment.includes(String(p.status||'').toLowerCase()));};
- const failed=o=>{const ps=Array.isArray(o.dp_payments)?o.dp_payments:[];return badPayment.includes(String(o.status||'').toLowerCase())||ps.some(p=>badPayment.includes(String(p.status||'').toLowerCase()));};
- const customerKey=o=>(o.customer_phone||o.customer_email||o.customer_name||'').toString().trim().toLowerCase();
- const countryName=c=>({CG:'Congo-Brazzaville',CD:'RDC',CM:'Cameroun',GA:'Gabon',CI:'Côte d’Ivoire',SN:'Sénégal',FR:'France',US:'États-Unis',NG:'Nigeria',BJ:'Bénin',TG:'Togo',ML:'Mali',BF:'Burkina Faso',NE:'Niger',MA:'Maroc',GB:'Royaume-Uni',CA:'Canada',BE:'Belgique',DE:'Allemagne'}[c]||c||'Non renseigné');
- const countryFlag=c=>flagMap[String(c||'').toUpperCase()]||'🌍';
- const group=(arr,keyFn,valFn=()=>1)=>{const m=new Map();arr.forEach(x=>{const k=keyFn(x)||'—';const v=valFn(x);m.set(k,(m.get(k)||0)+v);});return [...m.entries()].sort((a,b)=>b[1]-a[1]);};
- const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
- const chart=(data,color='#E9A900')=>{const w=900,h=230,p=34,vals=data.map(x=>Number(x.value)||0),max=Math.max(1,...vals),min=Math.min(0,...vals),span=max-min||1;const pts=vals.map((v,i)=>`${p+(data.length<2?0:i*(w-p*2)/(data.length-1))},${h-p-((v-min)/span)*(h-p*2)}`).join(' ');const area=`${p},${h-p} ${pts} ${w-p},${h-p}`;const step=Math.max(1,Math.ceil(data.length/14));return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Graphique journalier avec dates et valeurs" style="width:100%;height:auto;display:block"><defs><linearGradient id="etaArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".18"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${[0,1,2,3].map(i=>`<line x1="${p}" x2="${w-p}" y1="${p+i*(h-p*2)/3}" y2="${p+i*(h-p*2)/3}" stroke="#edf0ef"/>`).join('')}<polygon points="${area}" fill="url(#etaArea)"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${data.map((d,i)=>{const x=p+(data.length<2?0:i*(w-p*2)/(data.length-1));const y=h-p-((Number(d.value)-min)/span)*(h-p*2);return `<circle cx="${x}" cy="${y}" r="3.5" fill="${color}"><title>${safe(d.label)} : ${Number(d.value).toLocaleString('fr-FR')}</title></circle>`;}).join('')}${data.map((d,i)=>{if(i%step!==0&&i!==data.length-1)return '';const x=p+(data.length<2?0:i*(w-p*2)/(data.length-1));return `<text x="${x}" y="${h-8}" text-anchor="middle" fill="#89928e" font-size="10">${safe(d.label)}</text>`;}).join('')}</svg><div class="eta-chart-note">Chaque point correspond à une date précise. Appuie ou survole un point pour voir sa valeur.</div>`;};
- function addStyles(){if($('#etaAnalyticsStyles'))return;const st=document.createElement('style');st.id='etaAnalyticsStyles';st.textContent=`
- .nav-item[data-tab="balance"]{display:flex!important}.eta-analytics-shell{padding:4px 0 28px}.eta-analytics-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}.eta-analytics-title h2{font-size:1.5rem;margin:0 0 5px}.eta-analytics-title p{font-size:.85rem;color:#7c8582;margin:0}.eta-subtabs{display:flex;gap:7px;overflow:auto;padding:4px 0 13px;margin-bottom:15px}.eta-subtabs button,.eta-pill{border:1px solid #e6e9e7;background:#fff;border-radius:999px;padding:9px 14px;font-family:inherit;font-weight:600;font-size:.78rem;white-space:nowrap;color:#59615e}.eta-subtabs button.active,.eta-pill.active{background:#152f27;color:#fff;border-color:#152f27}.eta-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}.eta-kpi{background:#fff;border:1px solid #e9eeeb;border-radius:15px;padding:15px;box-shadow:0 4px 16px #172b2208;min-width:0}.eta-kpi .ico{display:none}.eta-kpi strong{display:block;font-size:1.15rem;font-weight:800;overflow-wrap:anywhere;color:#172c25}.eta-kpi small{display:block;color:#818a86;font-size:.72rem;margin-top:5px}.eta-block{background:#fff;border:1px solid #e9eeeb;border-radius:16px;margin:14px 0;overflow:hidden}.eta-block-head{padding:16px 18px;border-bottom:1px solid #eff1ef;display:flex;justify-content:space-between;gap:12px;align-items:center}.eta-block-head h3{font-size:.98rem;margin:0}.eta-block-body{padding:16px 18px}.eta-chart-labels{display:flex;justify-content:space-between;color:#89928e;font-size:.68rem;margin:0 8px}.eta-data-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #f0f2f1;font-size:.82rem}.eta-data-row:last-child{border:0}.eta-data-row .grow{flex:1;min-width:0}.eta-data-row strong,.eta-data-row small{display:block}.eta-data-row small{color:#89928e;font-size:.72rem;margin-top:3px}.eta-data-row img,.eta-avatar{width:40px;height:40px;border-radius:11px;object-fit:cover;flex:none;background:#f0f3f1}.eta-avatar{display:grid;place-items:center;font-weight:800;color:#38584c}.eta-data-row .amount{text-align:right;font-weight:750;white-space:nowrap}.eta-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.eta-meter{height:8px;background:#eff2f0;border-radius:20px;overflow:hidden;margin-top:7px}.eta-meter i{display:block;height:100%;background:#e8ad14;border-radius:20px}.eta-filterbar{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.eta-search{width:100%;max-width:360px;border:1px solid #e2e7e4;border-radius:11px;padding:11px 13px;font:inherit}.eta-sale-row{width:100%;display:grid;grid-template-columns:48px minmax(110px,1.2fr) minmax(130px,1fr) auto;gap:12px;align-items:center;text-align:left;background:#fff;border:0;border-top:1px solid #eff1ef;padding:13px 15px;color:inherit;cursor:pointer}.eta-sale-row:hover{background:#fafcfb}.eta-sale-row img{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#f2f4f2}.eta-sale-row small{display:block;color:#89928e;font-size:.72rem;margin-top:4px}.eta-sale-price{text-align:right;font-weight:800;white-space:nowrap}.eta-pager{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px}.eta-pager button{border:1px solid #e5e9e6;background:#fff;border-radius:9px;padding:8px 12px}.eta-balance-strip{background:#17362c;color:#fff;border-radius:17px;padding:17px;margin-bottom:17px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.eta-balance-strip strong{display:block;font-size:1.5rem}.eta-withdraw{background:#d53240;border:0;border-radius:10px;padding:11px 17px;font-weight:800;color:#fff}.eta-balance-main{background:#c92d3a;color:#fff;width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:13px;font-size:1rem;letter-spacing:.1px}.eta-balance-main span{font-size:1.25rem}.eta-sales-actions{display:flex;flex-direction:column;gap:8px;min-width:150px}.eta-withdraw-secondary{background:#fff;color:#c52d39;border:1px solid #f0c6ca}.eta-balance-strip{background:#fff;color:#202923;border:1px solid #e8eeeb;box-shadow:0 3px 14px rgba(20,45,35,.035)}.eta-balance-strip small{color:#7b8581}.eta-balance-strip strong{color:#202923}.eta-status.failed{background:#f1eaff;color:#6941c6}.eta-status.abandoned{background:#eef0f1;color:#58616a}.eta-sale-row:focus-visible{outline:2px solid #d53240;outline-offset:-2px}.eta-status{font-size:.68rem;padding:5px 8px;border-radius:99px;background:#fff6d9;color:#8a6500;white-space:nowrap}.eta-status.paid{background:#e6f6ed;color:#167447}.eta-chart-note{font-size:.72rem;color:#89928e;margin-top:9px}.eta-detail-top{display:flex;gap:12px;align-items:center;margin:8px 0 14px}.eta-detail-top img{width:60px;height:60px;object-fit:cover;border-radius:12px}.eta-detail-total{background:#f6f8f6;border-radius:12px;padding:13px;margin:14px 0}.eta-empty{padding:25px;text-align:center;color:#89928e;font-size:.85rem}
- @media(max-width:700px){#etaOrderDetailOverlay>div{max-height:88vh!important;padding:14px!important}.eta-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.eta-kpi{padding:12px}.eta-kpi strong{font-size:1rem}.eta-split{grid-template-columns:1fr}.eta-sale-row{grid-template-columns:42px minmax(0,1fr) auto;gap:9px;padding:12px 10px}.eta-sale-row .sale-client{display:none}.eta-sale-row img{width:40px;height:40px}.eta-sale-price{font-size:.8rem}.eta-block-body{padding:13px}.eta-block-head{padding:14px}.eta-sales-actions{width:100%;min-width:0}.eta-balance-strip{align-items:stretch}}
- `;document.head.appendChild(st);}
- function ensureAnalytics(){let panel=$('#etaStatisticsPanel')||$('.tab-panel[data-tab="analytics"]');if(!panel){panel=document.createElement('section');panel.className='tab-panel';panel.dataset.tab='analytics';$('.wrap')?.appendChild(panel);}panel.id='etaStatisticsPanel';panel.innerHTML=`<div class="eta-analytics-shell"><div class="eta-analytics-title"><div><h2>Analytiques</h2><p>Ventes, visites et clients : données réelles de ta boutique.</p></div><button class="btn-refresh" id="etaRefreshAll">Actualiser</button></div><div class="eta-subtabs">${[['summary','Résumé'],['sales','Ventes'],['visits','Visites'],['clients','Clients'],['conversion','Taux de conversion']].map(([k,v])=>`<button data-analytics-tab="${k}" class="${analyticsTab===k?'active':''}">${v}</button>`).join('')}</div><div id="etaAnalyticsContent"></div></div>`;
- panel.querySelectorAll('[data-analytics-tab]').forEach(b=>b.addEventListener('click',()=>{analyticsTab=b.dataset.analyticsTab;ensureAnalytics();renderAnalytics();}));$('#etaRefreshAll').addEventListener('click',loadAll);}
- function ensureSales(){const panel=$('[data-tab="sales"]');if(!panel)return;panel.innerHTML=`<div class="eta-analytics-shell"><div style="display:none"><span id="statVisitors"></span><span id="statOrders"></span><span id="statConfirmed"></span><span id="statRevenue"></span><table><tbody id="ordersBody"></tbody></table></div><div class="eta-analytics-title"><div><h2>Ventes</h2><p>Retrouve toutes les commandes et leurs détails.</p></div><button class="btn-refresh" id="etaSalesRefresh">Actualiser</button></div><div class="eta-balance-strip"><div><small>Solde disponible</small><strong id="etaSalesBalance">—</strong><small id="etaBalanceMeta">Revenu total · En attente · Déjà retiré</small></div><div class="eta-sales-actions"><button class="eta-withdraw eta-balance-main" id="etaGoBalance" type="button"><span aria-hidden="true">◉</span> Solde</button><button class="eta-withdraw eta-withdraw-secondary" id="etaGoWithdraw" type="button">Retirer</button></div></div><div class="eta-kpis"><div class="eta-kpi"><strong id="etaGrossTotal">—</strong><small>Revenu total confirmé</small></div><div class="eta-kpi"><strong id="etaPendingTotal">—</strong><small>En attente</small></div><div class="eta-kpi"><strong id="etaPaidOutTotal">—</strong><small>Déjà retiré</small></div><div class="eta-kpi"><strong id="etaSaleCount">—</strong><small>Nombre de ventes</small></div></div><div class="eta-block"><div class="eta-block-head"><h3>Historique des ventes</h3><input class="eta-search" id="etaSalesSearch" placeholder="Rechercher produit ou client…"></div><div class="eta-block-body"><div class="eta-filterbar">${[['all','Tout'],['pending','En attente'],['done','Terminé'],['paid','Réglé'],['failed','Échoué'],['abandoned','Abandonné']].map(([k,v])=>`<button class="eta-pill ${salesFilter===k?'active':''}" data-sales-filter="${k}">${v}</button>`).join('')}</div></div><div id="etaSalesRows"></div><div class="eta-pager" id="etaSalesPager"></div></div></div>`;
- $('#etaSalesRefresh').addEventListener('click',loadAll);$('#etaGoBalance').addEventListener('click',()=>window.goToTab('balance'));$('#etaGoWithdraw').addEventListener('click',()=>window.goToTab('balance'));$('#etaSalesSearch').addEventListener('input',e=>{searchText=e.target.value.toLowerCase();salesPage=1;renderSales();});panel.querySelectorAll('[data-sales-filter]').forEach(b=>b.addEventListener('click',()=>{salesFilter=b.dataset.salesFilter;salesPage=1;ensureSales();renderSales();}));}
- function addModal(){if($('#etaOrderDetailOverlay'))return;const d=document.createElement('div');d.id='etaOrderDetailOverlay';d.style.cssText='position:fixed;inset:0;z-index:9999;background:#101b17a8;display:none;align-items:center;justify-content:center;padding:14px';d.innerHTML='<div style="background:#fff;color:#17231e;border-radius:18px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:18px"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf0ee;padding-bottom:12px"><strong>Détail de la vente</strong><button id="etaCloseOrder" style="border:0;background:#f1f3f2;border-radius:9px;padding:8px 12px">✕</button></div><div id="etaOrderDetailContent"></div></div>';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)d.style.display='none';});$('#etaCloseOrder').addEventListener('click',()=>d.style.display='none');}
- async function loadAll(){
-  if(!currentStore?.id||!session?.access_token){return;}
-  const h=headers(),id=encodeURIComponent(currentStore.id);
-  const salesHost=$('#etaSalesRows');
-  if(salesHost&&!orders.length)salesHost.innerHTML='<div class="eta-empty">Récupération de tes ventes…</div>';
-  try{
-   moneyCode=String(currentStore.currency_code||'XAF').toUpperCase();
-   // Les ventes sont prioritaires : on ne bloque jamais leur affichage sur le taux de change ou les statistiques.
-   const or=await fetch(`${SUPABASE_URL}/rest/v1/dp_orders?store_id=eq.${id}&select=*&order=created_at.desc&limit=500`,{headers:h});
-   if(!or.ok)throw new Error('Chargement des ventes impossible ('+or.status+').');
-   const rawOrders=await or.json();
-   orders=rawOrders.map(o=>({...o,dp_payments:[],dp_products:[],__paid:paid(o),__abandoned:abandoned(o),__failed:failed(o)}));
-   ensureSales();renderSales();updateBalance();
-   const orderIds=orders.map(o=>o.id).filter(Boolean);
-   const productIds=[...new Set(orders.map(o=>o.product_id).filter(Boolean))];
-   const tasks=[
-    fetch(`${SUPABASE_URL}/rest/v1/dp_payments?order_id=in.(${orderIds.join(',')})&select=*`,{headers:h}),
-    fetch(`${SUPABASE_URL}/rest/v1/dp_products?id=in.(${productIds.join(',')})&select=id,image_url,name`,{headers:h}),
-    fetch(`${SUPABASE_URL}/rest/v1/dp_pageviews?store_id=eq.${id}&select=id,created_at,country_code,device_type,traffic_source,referrer&order=created_at.desc&limit=3000`,{headers:h}),
-    fetch(`${SUPABASE_URL}/rest/v1/dp_payouts?store_id=eq.${id}&select=amount_fcfa,created_at`,{headers:h}),
-    fetch(`${SUPABASE_URL}/rest/v1/dp_withdrawal_requests?store_id=eq.${id}&select=amount_fcfa,status,created_at`,{headers:h})
-   ];
-   const settled=await Promise.allSettled(tasks);
-   const jsonAt=async i=>settled[i].status==='fulfilled'&&settled[i].value.ok?settled[i].value.json():[];
-   const [payRows,prodRows,viewRows,payoutRows,withdrawRows]=await Promise.all([0,1,2,3,4].map(jsonAt));
-   const payMap=new Map();payRows.forEach(x=>payMap.set(x.order_id,[...(payMap.get(x.order_id)||[]),x]));
-   const prodMap=new Map(prodRows.map(x=>[x.id,x]));
-   orders=orders.map(o=>{const ps=payMap.get(o.id)||[];const p=prodMap.get(o.product_id);const merged={...o,dp_payments:ps,dp_products:p?[p]:[]};return {...merged,__paid:paid(merged),__abandoned:abandoned(merged),__failed:failed(merged)};});
-   views=viewRows;payouts=payoutRows;pendingWithdrawals=withdrawRows;
-   ensureAnalytics();ensureSales();renderSales();renderAnalytics();updateBalance();
-   // Taux de change récupéré en arrière-plan : aucun délai avant l'affichage des commandes.
-   if(!['XAF','XOF'].includes(moneyCode)&&typeof etaGetFxRate==='function'){
-    etaGetFxRate(moneyCode).then(rate=>{moneyRate=Number(rate)||1;window.etaSellerFxRate=moneyRate;renderSales();updateBalance();}).catch(()=>{moneyRate=1;window.etaSellerFxRate=1;});
-   }else{moneyRate=1;window.etaSellerFxRate=1;}
-   if(typeof window.loadHomeStats==='function')setTimeout(()=>{try{window.loadHomeStats();}catch(e){console.warn('Actualisation accueil',e);}},0);
-  }catch(e){
-   console.error('EtaChop ventes',e);
-   const host=$('#etaSalesRows');if(host)host.innerHTML=`<div class="eta-empty">${safe(e.message||'Impossible de charger les ventes.')} <button type="button" class="eta-pill" onclick="window.etaLoadSales&&window.etaLoadSales()">Réessayer</button></div>`;
-   const c=$('#etaAnalyticsContent');if(c)c.innerHTML=`<div class="eta-empty">${safe(e.message||'Impossible de charger les statistiques.')}</div>`;
+  const moneyCache = {};
+  const currencyNames = { XAF: 'FCFA', XOF: 'FCFA', CDF: 'CDF', USD: 'USD' };
+  const paidStatuses = ['confirmed', 'preparing', 'shipped', 'delivered'];
+  const failedStatuses = ['failed', 'failure', 'declined', 'expired', 'error'];
+  const abandonedStatuses = ['abandoned', 'aborted', 'cancelled', 'canceled'];
+
+  const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+  const escapeHtml = (value) => String(value ?? '—').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+
+  function sellerCurrency() {
+    const country = String(currentStore?.country_code || 'CG').toUpperCase();
+    const map = { CG: 'XAF', CM: 'XAF', GA: 'XAF', CD: 'CDF', CI: 'XOF', SN: 'XOF' };
+    return String(currentStore?.currency_code || map[country] || 'XAF').toUpperCase();
   }
- }
- function kpi(_icon,value,label){return `<div class="eta-kpi"><strong>${safe(value)}</strong><small>${safe(label)}</small></div>`;}
- function block(title,body){return `<div class="eta-block"><div class="eta-block-head"><h3>${title}</h3></div><div class="eta-block-body">${body}</div></div>`;}
- function chartBlock(title,arr){return block(title,arr.length?chart(arr):'<div class="eta-empty">Pas encore assez de données pour afficher ce graphique.</div>');}
- function daily(arr,dateKey,valKey){const map=new Map();arr.forEach(x=>{const d=new Date(x[dateKey]||Date.now());const k=d.toISOString().slice(0,10);map.set(k,(map.get(k)||0)+(valKey?Number(x[valKey]||0):1));});return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-14).map(([k,v])=>({label:fmtDate(k),value:v}));}
- function rowsCountries(arr,mode='amount'){const list=group(arr,x=>String(x.country_code||x.buyer_country_code||'').toUpperCase(),x=>mode==='amount'?Number(x.amount_fcfa||0):1);return list.slice(0,8).map(([c,v])=>`<div class="eta-data-row"><span style="font-size:1.35rem">${countryFlag(c)}</span><div class="grow"><strong>${safe(countryName(c))}</strong><small>${mode==='amount'?'Part des ventes':'Visites / clients'}</small></div><strong class="amount">${mode==='amount'?money(v):v.toLocaleString('fr-FR')}</strong></div>`).join('')||'<div class="eta-empty">Aucune donnée par pays.</div>';}
- function renderAnalytics(){const host=$('#etaAnalyticsContent');if(!host)return;const paidOrders=orders.filter(o=>o.__paid),unique=[...new Set(orders.map(customerKey).filter(Boolean))],clientOrders=new Map();paidOrders.forEach(o=>{const k=customerKey(o);if(k)clientOrders.set(k,[...(clientOrders.get(k)||[]),o]);});const repeat=[...clientOrders.values()].filter(a=>a.length>1),newCount=unique.length-repeat.length;const gross=paidOrders.reduce((s,o)=>s+Number(o.amount_fcfa||0),0),avg=paidOrders.length?gross/paidOrders.length:0,conversion=views.length?paidOrders.length/views.length*100:0;const deviceLabel=x=>({mobile:'Mobile',desktop:'Desktop',tablet:'Tablette'}[String(x||'').toLowerCase()]||'Non identifié');
- if(analyticsTab==='summary'){host.innerHTML=`<div class="eta-kpis">${kpi('↗',money(gross),'Total des ventes')}${kpi('🛍',money(avg),'Panier moyen')}${kpi('📦',paidOrders.length,'Produits vendus*')}${kpi('💳',paidOrders.length,'Nombre de ventes')}${kpi('👁',views.length,'Nombre total de visites')}${kpi('％',conversion.toFixed(2)+' %','Taux de conversion')}${kpi('👥',unique.length,'Nombre total de clients')}${kpi('✨',newCount,'Nouveaux clients')}</div><p class="eta-chart-note">*Le nombre de produits vendus est estimé à partir des commandes : la table actuelle ne contient pas de quantité d’articles.</p>${block('Aperçu de la boutique',`<div class="eta-split"><div><small>Commandes réglées</small><h3>${paidOrders.length}</h3></div><div><small>Clients récurrents</small><h3>${repeat.length}</h3></div></div>`)}`;return;}
- if(analyticsTab==='sales'){const recurringAvg=repeat.flat().length?repeat.flat().reduce((s,o)=>s+Number(o.amount_fcfa||0),0)/repeat.flat().length:0;const firstOrders=[...clientOrders.values()].filter(a=>a.length===1).flat();const firstAvg=firstOrders.length?firstOrders.reduce((s,o)=>s+Number(o.amount_fcfa||0),0)/firstOrders.length:0;const productRows=group(paidOrders,o=>o.product_name_snapshot||'Produit',o=>Number(o.amount_fcfa||0));const products=productRows.map(([n,v])=>`<div class="eta-data-row"><div class="grow"><strong>${safe(n)}</strong><small>${paidOrders.filter(o=>(o.product_name_snapshot||'Produit')===n).length} vente(s)</small></div><strong class="amount">${money(v)}</strong></div>`).join('')||'<div class="eta-empty">Aucune vente confirmée.</div>';const countries=rowsCountries(paidOrders,'amount');host.innerHTML=`<div class="eta-kpis">${kpi('💰',money(gross),'Chiffre d’affaires')}${kpi('🧾',paidOrders.length,'Total des ventes')}${kpi('📦',paidOrders.length,'Produits vendus*')}${kpi('🛍',money(avg),'Panier moyen')}${kpi('🆕',money(firstAvg),'Panier moyen nouveaux clients')}${kpi('🔁',money(recurringAvg),'Panier moyen clients récurrents')}${kpi('％',conversion.toFixed(2)+' %','Conversion')}${kpi('🛒',orders.filter(o=>o.__abandoned).length,'Panier abandonné')}${kpi('🔄',repeat.length,'Achat répété')}</div><div class="eta-kpis">${kpi('📅',unique.length?(paidOrders.length/unique.length).toFixed(2):'0','Fréquence d’achat (ventes/client)')}</div><p class="eta-chart-note">*Une commande est comptée comme un article, faute de quantité détaillée dans les données actuelles.</p>${chartBlock('Chiffre d’affaires quotidien',daily(paidOrders,'created_at','amount_fcfa').map(x=>({...x,value:x.value}))) }<div class="eta-split">${block('Ventes par produit',products)}${block('Ventes par pays',countries)}</div>`;return;}
- if(analyticsTab==='visits'){const device=group(views,x=>deviceLabel(x.device_type));const sources=group(views,x=>({whatsapp:'WhatsApp',instagram:'Instagram',tiktok:'TikTok',google:'Google',direct:'Direct',referral:'Autres sites'}[String(x.traffic_source||'').toLowerCase()]||'Non identifié'));const devHtml=device.map(([n,v])=>`<div class="eta-data-row"><div class="grow"><strong>${safe(n)}</strong><div class="eta-meter"><i style="width:${views.length?v/views.length*100:0}%"></i></div></div><strong>${v}</strong></div>`).join('')||'<div class="eta-empty">Les appareils seront disponibles après activation du suivi sur la boutique.</div>';const srcHtml=sources.map(([n,v])=>`<div class="eta-data-row"><div class="grow"><strong>${safe(n)}</strong><div class="eta-meter"><i style="width:${views.length?v/views.length*100:0}%"></i></div></div><strong>${v}</strong></div>`).join('')||'<div class="eta-empty">Aucune source de trafic enregistrée.</div>';host.innerHTML=`<div class="eta-kpis">${kpi('👁',views.length,'Nombre total de visites')}</div>${chartBlock('Visites quotidiennes',daily(views,'created_at',null))}<div class="eta-split">${block('Visites par pays',rowsCountries(views,'count'))}${block('Appareils',devHtml)}${block('Sources de trafic',srcHtml)}</div>`;return;}
- if(analyticsTab==='clients'){const clientList=[...clientOrders.entries()].map(([key,list])=>({key,list,total:list.reduce((s,o)=>s+Number(o.amount_fcfa||0),0),first:list.map(o=>new Date(o.created_at)).sort((a,b)=>a-b)[0]}));const returning=clientList.filter(c=>c.list.length>1),firstTime=clientList.filter(c=>c.list.length===1),retention=clientList.length?returning.length/clientList.length*100:0;const filtered=clientFilter==='new'?firstTime:clientFilter==='repeat'?returning:clientList;const customers=filtered.sort((a,b)=>b.total-a.total).slice(0,30).map(c=>{const o=c.list[0];return `<div class="eta-data-row"><span class="eta-avatar">${safe((o.customer_name||'C').slice(0,1).toUpperCase())}</span><div class="grow"><strong>${safe(o.customer_name||'Client')}</strong><small>${safe(o.customer_email||o.customer_phone||'Coordonnées non renseignées')} · ${c.list.length} achat(s)</small></div><strong class="amount">${money(c.total)}</strong></div>`;}).join('')||'<div class="eta-empty">Aucun client dans cette catégorie.</div>';const byCountry=rowsCountries(clientList.map(c=>({country_code:c.list[0].buyer_country_code,amount_fcfa:c.total})),'amount');host.innerHTML=`<div class="eta-kpis">${kpi('👥',clientList.length,'Total clients')}${kpi('✨',firstTime.length,'Nouveaux clients')}${kpi('🔁',returning.length,'Clients récurrents')}${kpi('♥',retention.toFixed(1)+' %','Taux de rétention')}</div>${chartBlock('Clients par date',daily(clientList.map(c=>({created_at:c.first})), 'created_at',null))}${block('Clients',`<div class="eta-filterbar"><button class="eta-pill ${clientFilter==='all'?'active':''}" data-client-filter="all">Tous les clients</button><button class="eta-pill ${clientFilter==='new'?'active':''}" data-client-filter="new">Nouveaux clients</button><button class="eta-pill ${clientFilter==='repeat'?'active':''}" data-client-filter="repeat">Clients récurrents</button></div><div>${customers}</div>`)}${block('Tous les clients par pays',byCountry)}`;host.querySelectorAll('[data-client-filter]').forEach(b=>b.addEventListener('click',()=>{clientFilter=b.dataset.clientFilter;renderAnalytics();}));return;}
- if(analyticsTab==='conversion'){const devices=group(views,x=>deviceLabel(x.device_type));const deviceRows=devices.map(([d,v])=>{const paidCount=paidOrders.filter(o=>String(o.device_type||'').toLowerCase()===String(d).toLowerCase()).length;const rate=v?paidCount/v*100:0;return `<div class="eta-data-row"><div class="grow"><strong>${safe(d)}</strong><small>${v} visite(s) · ${paidCount} vente(s) attribuée(s)</small></div><strong class="amount">${rate.toFixed(2)} %</strong></div>`;}).join('')||'<div class="eta-empty">Données appareils insuffisantes.</div>';const countryList=group(views,x=>String(x.country_code||'').toUpperCase());const countryRows=countryList.map(([c,v])=>{const n=paidOrders.filter(o=>String(o.buyer_country_code||'').toUpperCase()===c).length;return `<div class="eta-data-row"><span style="font-size:1.25rem">${countryFlag(c)}</span><div class="grow"><strong>${safe(countryName(c))}</strong><small>${v} visites · ${n} ventes</small></div><strong class="amount">${v?(n/v*100).toFixed(2):'0.00'} %</strong></div>`;}).join('')||'<div class="eta-empty">Aucune donnée pays.</div>';host.innerHTML=`<div class="eta-kpis">${kpi('👁',views.length,'Nombre total de visites')}${kpi('🧾',paidOrders.length,'Nombre total de ventes')}${kpi('％',conversion.toFixed(2)+' %','Taux de conversion')}</div><div class="eta-split">${block('Taux de conversion par appareil',deviceRows)}${block('Taux de conversion par pays',countryRows)}</div>`;}
- }
- async function updateBalance(){const paidOrders=orders.filter(o=>o.__paid),gross=paidOrders.reduce((s,o)=>s+Number(o.amount_fcfa||0),0),withdrawn=payouts.reduce((s,p)=>s+Number(p.amount_fcfa||0),0),pending=pendingWithdrawals.filter(w=>['pending','processing','approved'].includes(String(w.status||'').toLowerCase())).reduce((s,w)=>s+Number(w.amount_fcfa||0),0),commission=gross*.10,available=gross-commission-withdrawn-pending;const values={etaSalesBalance:Math.max(0,available),etaGrossTotal:gross,etaPendingTotal:pending,etaPaidOutTotal:withdrawn,etaSaleCount:paidOrders.length};for(const [id,v] of Object.entries(values)){const el=$('#'+id);if(el)el.textContent=id==='etaSaleCount'?v.toLocaleString('fr-FR'):money(v);}const meta=$('#etaBalanceMeta');if(meta)meta.textContent=`Revenu total : ${money(gross)} · En attente : ${money(pending)} · Déjà retiré : ${money(withdrawn)}`;const old=$('#statBalanceOwed');if(old)old.textContent=money(Math.max(0,available));}
- function renderSales(){const target=$('#etaSalesRows');if(!target)return;let list=orders.filter(o=>{if(salesFilter==='pending')return !o.__paid&&!o.__abandoned&&!o.__failed;if(salesFilter==='done')return ['delivered','completed','fulfilled','shipped','preparing'].includes(String(o.status||'').toLowerCase());if(salesFilter==='paid')return o.__paid;if(salesFilter==='failed')return o.__failed;if(salesFilter==='abandoned')return o.__abandoned;return true;});if(searchText)list=list.filter(o=>[o.customer_name,o.customer_email,o.customer_phone,o.product_name_snapshot].some(v=>String(v||'').toLowerCase().includes(searchText)));const per=10,pages=Math.max(1,Math.ceil(list.length/per));salesPage=Math.min(salesPage,pages);const pageRows=list.slice((salesPage-1)*per,salesPage*per);target.innerHTML=pageRows.map(o=>{const p=Array.isArray(o.dp_products)?o.dp_products[0]:o.dp_products;const image=p?.image_url||'';const status=o.__paid?'Réglé':String(o.status||'').toLowerCase()==='delivered'?'Terminé':o.__abandoned?'Abandonné':o.__failed?'Échoué':'En attente';return `<button class="eta-sale-row" data-sale-id="${safe(o.id)}"><img src="${safe(image)}" onerror="this.style.visibility='hidden'" alt=""><span><strong>${safe(o.product_name_snapshot||p?.name||'Produit')}</strong><small>${safe(money(o.amount_fcfa))}</small></span><span class="sale-client"><strong>${safe(o.customer_name||'Client')}</strong><small>${safe(o.customer_email||o.customer_phone||'Coordonnées non renseignées')}</small></span><span class="eta-sale-price"><strong>${safe(money(o.amount_fcfa))}</strong><small class="eta-status ${o.__paid?'paid':o.__failed?'failed':o.__abandoned?'abandoned':''}">${status}</small></span></button>`;}).join('')||'<div class="eta-empty">Aucune vente trouvée.</div>';target.querySelectorAll('[data-sale-id]').forEach(b=>b.addEventListener('click',()=>{const sale=orders.find(o=>String(o.id)===String(b.dataset.saleId));if(sale)showDetail(sale);else etaNotify?.('Détails de cette vente introuvables.');}));const pager=$('#etaSalesPager');if(pager)pager.innerHTML=`<button ${salesPage<=1?'disabled':''} id="etaPrev">Précédent</button><span>${salesPage} / ${pages}</span><button ${salesPage>=pages?'disabled':''} id="etaNext">Suivant</button>`;$('#etaPrev')?.addEventListener('click',()=>{salesPage--;renderSales();});$('#etaNext')?.addEventListener('click',()=>{salesPage++;renderSales();});}
- function showDetail(o){
-  if(!o)return;addModal();
-  const p=Array.isArray(o.dp_products)?o.dp_products[0]:o.dp_products;
-  const pay=(Array.isArray(o.dp_payments)?o.dp_payments:[]).slice().sort((a,b)=>new Date(b.paid_at||b.updated_at||b.created_at)-new Date(a.paid_at||a.updated_at||a.created_at))[0]||{};
-  const gross=Number(o.amount_fcfa||0),delivery=Number(o.delivery_fee_fcfa||0),discount=Number(o.discount_fcfa||0);
-  const provider=String(pay.provider||pay.operator||pay.network_code||'Non précisé');
-  const method=/card|visa|master|stripe/i.test(provider)?'Carte':/crypto|coin|usdt|bitcoin/i.test(provider)?'Crypto':/momo|airtel|mtn|mobile|orange|wave|moov/i.test(provider)?'Mobile Money':provider;
-  const state=o.__paid?'Réglé':o.__failed?'Échoué':o.__abandoned?'Abandonné':String(o.status||'').toLowerCase()==='delivered'?'Terminé':'En attente';
-  const row=(a,b)=>`<div class="eta-data-row"><span class="grow"><small>${safe(a)}</small><strong>${safe(b||'Non renseigné')}</strong></span></div>`;
-  const date=(pay.paid_at||pay.created_at||o.created_at)?new Date(pay.paid_at||pay.created_at||o.created_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'Non renseignée';
-  $('#etaOrderDetailContent').innerHTML=`
-   <div class="eta-detail-top">${p?.image_url?`<img src="${safe(p.image_url)}" alt="">`:''}<div><strong>${safe(o.product_name_snapshot||p?.name||'Produit')}</strong><small style="display:block;color:#84908a;margin-top:4px">${safe(money(gross))}</small><span class="eta-status ${o.__paid?'paid':o.__failed?'failed':o.__abandoned?'abandoned':''}">${safe(state)}</span></div></div>
-   <h4>Informations du client</h4>
-   ${row('Nom complet',o.customer_name)}${row('Adresse e-mail',o.customer_email)}${row('Téléphone',o.customer_phone||pay.customer_phone)}${row('Pays',countryName(o.buyer_country_code||pay.country_code))}
-   ${row('Adresse de livraison',o.delivery_address)}${row('Ville',o.delivery_city)}${row('Quartier',o.delivery_district)}${row('Zone de livraison',o.delivery_zone)}
-   <h4 style="margin-top:14px">Détails de la commande</h4>
-   ${row('Produit',o.product_name_snapshot||p?.name)}${row('Variante',o.variant_selection)}${row('Code de suivi',o.tracking_code)}${row('Code promotionnel',o.promo_code)}${row('Date de commande',o.created_at?new Date(o.created_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'Non renseignée')}
-   <h4 style="margin-top:14px">Informations du paiement</h4>
-   ${row('Moyen de paiement',method)}${row('Opérateur',pay.operator||pay.network_code)}${row('Référence de transaction',pay.external_reference||pay.transaction_id||pay.checkout_session_id)}${row('Téléphone de paiement',pay.customer_phone)}${row('Date du paiement',date)}${row('Statut du paiement',pay.status||o.status)}
-   <div class="eta-detail-total">
-    <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Montant de la commande</span><strong>${safe(money(gross))}</strong></div>
-    ${delivery?`<div style="display:flex;justify-content:space-between;padding:5px 0"><span>Frais de livraison inclus</span><strong>${safe(money(delivery))}</strong></div>`:''}
-    ${discount?`<div style="display:flex;justify-content:space-between;padding:5px 0"><span>Réduction appliquée</span><strong>− ${safe(money(discount))}</strong></div>`:''}
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #e5eae6;margin-top:5px"><strong>Montant enregistré</strong><strong>${safe(money(gross))}</strong></div>
-    <small style="display:block;color:#89928e;margin-top:7px">La commission et le revenu net ne sont pas enregistrés dans les colonnes de commande actuellement disponibles ; aucun taux n’est estimé ici.</small>
-   </div>`;
-  $('#etaOrderDetailOverlay').style.setProperty('display','flex','important');$('#etaOrderDetailOverlay').setAttribute('aria-hidden','false');
- }
- function setup(){
-   addStyles();ensureAnalytics();ensureSales();addModal();
-   window.etaLoadAnalytics=loadAll;window.etaLoadSales=loadAll;
-   window.etaOpenSales=function(){ensureSales();renderSales();if(currentStore?.id&&session?.access_token)loadAll();};
-   if(currentStore?.id&&session?.access_token)loadAll();
- }
- // Construit immédiatement l'écran Ventes, puis attend la session sans laisser l'ancien tableau prendre sa place.
- setup();
- let tries=0;const timer=setInterval(()=>{
-   tries++;
-   if(currentStore?.id&&session?.access_token){clearInterval(timer);loadAll();}
-   else if(tries>240)clearInterval(timer);
- },250);
+
+  async function sellerRate() {
+    const currency = sellerCurrency();
+    if (currency === 'XAF' || currency === 'XOF') return 1;
+    if (!moneyCache[currency]) {
+      moneyCache[currency] = (typeof etaGetFxRate === 'function')
+        ? etaGetFxRate(currency)
+        : Promise.reject(new Error('Taux de change indisponible'));
+    }
+    try { return await moneyCache[currency]; }
+    catch (e) { delete moneyCache[currency]; return 1; }
+  }
+
+  async function sellerMoney(value) {
+    const currency = sellerCurrency();
+    const rate = await sellerRate();
+    const amount = Number(value || 0) * rate;
+    const digits = currency === 'USD' ? 2 : 0;
+    const formatted = amount.toLocaleString('fr-FR', {
+      minimumFractionDigits: 0, maximumFractionDigits: digits
+    });
+    return formatted + ' ' + (currencyNames[currency] || currency);
+  }
+
+  function paymentState(order) {
+    const payments = Array.isArray(order.dp_payments) ? order.dp_payments : [];
+    const states = payments.map(p => String(p.status || '').toLowerCase());
+    const status = String(order.status || '').toLowerCase();
+    if (paidStatuses.includes(status) || states.some(s =>
+      ['paid', 'success', 'successful', 'confirmed', 'completed', 'succeeded'].includes(s))) {
+      return { key: 'paid', label: 'Réglée / Confirmée' };
+    }
+    if (abandonedStatuses.includes(status) || states.some(s =>
+      ['abandoned', 'cancelled', 'canceled', 'aborted'].includes(s))) {
+      return { key: 'abandoned', label: 'Abandonnée' };
+    }
+    if (failedStatuses.includes(status) || states.some(s => failedStatuses.includes(s))) {
+      return { key: 'failed', label: 'Échouée' };
+    }
+    return { key: 'pending', label: 'En attente' };
+  }
+
+  function addStyles() {
+    if (document.getElementById('etaStatisticsAddonStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'etaStatisticsAddonStyles';
+    style.textContent = `
+      #etaStatisticsPanel .eta-stat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 18px}
+      #etaStatisticsPanel .eta-stat-head h2{margin:0;font-size:1.35rem}
+      #etaStatisticsPanel .eta-stat-head p{margin:4px 0 0;color:#89918f;font-size:.85rem}
+      #etaStatisticsPanel .eta-stat-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:15px}
+      #etaStatisticsPanel .eta-stat-kpi{background:#fff;border:1px solid var(--line,#e8e8e8);border-radius:14px;padding:15px;min-width:0}
+      #etaStatisticsPanel .eta-stat-kpi strong{display:block;font-size:1.2rem;overflow-wrap:anywhere}
+      #etaStatisticsPanel .eta-stat-kpi span{display:block;color:#89918f;font-size:.75rem;margin-top:5px}
+      #etaStatisticsPanel .eta-stat-tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0 13px;scrollbar-width:thin}
+      #etaStatisticsPanel .eta-stat-tabs button,#etaStatisticsPanel .eta-filter button{white-space:nowrap;border:1px solid var(--line,#e8e8e8);background:#fff;color:inherit;border-radius:9px;padding:9px 13px;font-weight:650;font-size:.78rem}
+      #etaStatisticsPanel .eta-stat-tabs button.active,#etaStatisticsPanel .eta-filter button.active{background:var(--primary,#e63946);border-color:var(--primary,#e63946);color:#fff}
+      #etaStatisticsPanel .eta-stat-section{display:none}
+      #etaStatisticsPanel .eta-stat-section.active{display:block}
+      #etaStatisticsPanel .eta-order{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line,#eee);padding:13px 15px;color:inherit;cursor:pointer}
+      #etaStatisticsPanel .eta-order:active{background:#f8f8f8}
+      #etaStatisticsPanel .eta-order-main{min-width:0;flex:1}
+      #etaStatisticsPanel .eta-order-main strong,#etaStatisticsPanel .eta-order-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #etaStatisticsPanel .eta-order-main small{color:#89918f;font-size:.74rem;margin-top:3px}
+      #etaStatisticsPanel .eta-order-side{text-align:right;white-space:nowrap}
+      #etaStatisticsPanel .eta-order-side strong{display:block;font-size:.88rem}
+      #etaStatisticsPanel .eta-order-side small{font-size:.7rem;color:#89918f}
+      #etaStatisticsPanel .eta-filter{display:flex;gap:6px;overflow:auto;padding:12px 0}
+      #etaOrderDetailOverlay{position:fixed;inset:0;z-index:9999;background:rgba(12,18,16,.58);display:none;align-items:center;justify-content:center;padding:16px}
+      #etaOrderDetailOverlay.open{display:flex}
+      #etaOrderDetailOverlay .eta-detail-card{background:#fff;color:#171717;border-radius:16px;width:min(540px,100%);max-height:88vh;overflow:auto;padding:18px}
+      #etaOrderDetailOverlay .eta-detail-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee;padding-bottom:12px;margin-bottom:8px}
+      #etaOrderDetailOverlay .eta-detail-head h3{margin:0;font-size:1rem}
+      #etaOrderDetailOverlay .eta-detail-close{border:0;background:#f3f4f4;border-radius:8px;padding:8px 11px;font-size:1.1rem}
+      #etaOrderDetailOverlay .eta-detail-row{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #eee;font-size:.83rem}
+      #etaOrderDetailOverlay .eta-detail-row span{color:#858b89}
+      #etaOrderDetailOverlay .eta-detail-row strong{text-align:right;overflow-wrap:anywhere;max-width:65%}
+      @media(min-width:700px){#etaStatisticsPanel .eta-stat-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    `;
+    document.head.appendChild(style);
+  }
+
+  function ensurePanel() {
+    if (document.getElementById('etaStatisticsPanel')) return;
+    const wrap = document.querySelector('#dashboard .wrap');
+    if (!wrap) return;
+    const panel = document.createElement('section');
+    panel.id = 'etaStatisticsPanel';
+    panel.className = 'tab-panel';
+    panel.dataset.tab = 'statistics';
+    panel.innerHTML = `
+      <div class="eta-stat-head">
+        <div><h2>Statistiques</h2><p>Les performances de ta boutique en un coup d’œil.</p></div>
+        <button type="button" class="btn btn-primary" id="etaOpenBalance">Solde</button>
+      </div>
+      <div class="eta-stat-kpis">
+        <div class="eta-stat-kpi"><strong id="etaKpiSales">—</strong><span>Ventes confirmées</span></div>
+        <div class="eta-stat-kpi"><strong id="etaKpiVisits">—</strong><span>Visites</span></div>
+        <div class="eta-stat-kpi"><strong id="etaKpiClients">—</strong><span>Clients</span></div>
+        <div class="eta-stat-kpi"><strong id="etaKpiConversion">—</strong><span>Taux de conversion</span></div>
+      </div>
+      <div class="eta-stat-tabs">
+        <button type="button" class="active" data-stat-tab="summary">Résumé</button>
+        <button type="button" data-stat-tab="sales">Ventes</button>
+        <button type="button" data-stat-tab="visits">Visites</button>
+        <button type="button" data-stat-tab="clients">Clients</button>
+        <button type="button" data-stat-tab="conversion">Taux de conversion</button>
+      </div>
+      <section class="eta-stat-section active" data-stat-section="summary">
+        <div class="panel"><div class="panel-head"><h3>Résumé de l’activité</h3></div>
+          <div class="panel-body" id="etaSummaryBody">Chargement des statistiques…</div></div>
+      </section>
+      <section class="eta-stat-section" data-stat-section="sales">
+        <div class="panel"><div class="panel-head"><h3>Ventes et commandes</h3><button type="button" class="btn-refresh" id="etaRefreshSales">Actualiser</button></div>
+          <div class="panel-body">
+            <div class="eta-filter">
+              <button type="button" class="active" data-order-filter="all">Toutes</button>
+              <button type="button" data-order-filter="paid">Réglées / Confirmées</button>
+              <button type="button" data-order-filter="abandoned">Abandonnées</button>
+              <button type="button" data-order-filter="failed">Échouées</button>
+            </div>
+            <div id="etaSalesList">Chargement…</div>
+          </div>
+        </div>
+      </section>
+      <section class="eta-stat-section" data-stat-section="visits"><div class="panel"><div class="panel-head"><h3>Visites</h3></div><div class="panel-body" id="etaVisitsBody">—</div></div></section>
+      <section class="eta-stat-section" data-stat-section="clients"><div class="panel"><div class="panel-head"><h3>Clients</h3></div><div class="panel-body" id="etaClientsBody">—</div></div></section>
+      <section class="eta-stat-section" data-stat-section="conversion"><div class="panel"><div class="panel-head"><h3>Taux de conversion</h3></div><div class="panel-body" id="etaConversionBody">—</div></div></section>
+    `;
+    wrap.appendChild(panel);
+
+    const overlay = document.createElement('div');
+    overlay.id = 'etaOrderDetailOverlay';
+    overlay.innerHTML = `<div class="eta-detail-card" role="dialog" aria-modal="true" aria-labelledby="etaOrderDetailTitle">
+      <div class="eta-detail-head"><h3 id="etaOrderDetailTitle">Détails de la vente</h3><button type="button" class="eta-detail-close" aria-label="Fermer">×</button></div>
+      <div id="etaOrderDetailContent"></div></div>`;
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeOrderDetail(); });
+    overlay.querySelector('.eta-detail-close').addEventListener('click', closeOrderDetail);
+    document.body.appendChild(overlay);
+
+    panel.querySelector('#etaOpenBalance').addEventListener('click', () => window.goToTab('balance'));
+    panel.querySelectorAll('[data-stat-tab]').forEach(btn => btn.addEventListener('click', () => {
+      panel.querySelectorAll('[data-stat-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      panel.querySelectorAll('[data-stat-section]').forEach(section => {
+        section.classList.toggle('active', section.dataset.statSection === btn.dataset.statTab);
+      });
+      if (btn.dataset.statTab === 'sales') renderSalesList();
+    }));
+    panel.querySelectorAll('[data-order-filter]').forEach(btn => btn.addEventListener('click', () => {
+      panel.querySelectorAll('[data-order-filter]').forEach(b => b.classList.toggle('active', b === btn));
+      renderSalesList(btn.dataset.orderFilter);
+    }));
+    panel.querySelector('#etaRefreshSales').addEventListener('click', refreshStatistics);
+  }
+
+  let orderCache = [];
+  let visitsCache = 0;
+
+  async function refreshStatistics() {
+    if (!currentStore?.id || !session?.access_token) return;
+    ensurePanel();
+    try {
+      const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}` };
+      const [ordersResponse, visitsResponse, payoutsResponse, pendingResponse] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/dp_orders?store_id=eq.${encodeURIComponent(currentStore.id)}&select=*,dp_payments(status,paid_at)&order=created_at.desc&limit=1000`, { headers }),
+        fetch(`${SUPABASE_URL}/rest/v1/dp_pageviews?store_id=eq.${encodeURIComponent(currentStore.id)}&select=id`, {
+          headers: { ...headers, Prefer: 'count=exact' }
+        }),
+        fetch(`${SUPABASE_URL}/rest/v1/dp_payouts?store_id=eq.${encodeURIComponent(currentStore.id)}&select=amount_fcfa`, { headers }),
+        fetch(`${SUPABASE_URL}/rest/v1/dp_withdrawal_requests?store_id=eq.${encodeURIComponent(currentStore.id)}&status=eq.pending&select=amount_fcfa`, { headers })
+      ]);
+      if (!ordersResponse.ok) throw new Error('Impossible de charger les commandes.');
+      const orders = await ordersResponse.json();
+      const visits = visitsResponse.ok ? await visitsResponse.json() : [];
+      const payouts = payoutsResponse.ok ? await payoutsResponse.json() : [];
+      const pendingWithdrawals = pendingResponse.ok ? await pendingResponse.json() : [];
+      orderCache = orders.map(order => ({ ...order, __payment: paymentState(order) }));
+      visitsCache = Number(visitsResponse.headers.get('content-range')?.split('/')[1] || visits.length);
+      const paid = orderCache.filter(o => o.__payment.key === 'paid');
+      const revenue = paid.reduce((sum, o) => sum + Number(o.amount_fcfa || 0), 0);
+      const clients = new Set(orderCache.map(o => o.customer_phone || o.customer_email || o.customer_name).filter(Boolean)).size;
+      const conversion = visitsCache ? paid.length / visitsCache * 100 : 0;
+      const [revenueText] = await Promise.all([sellerMoney(revenue)]);
+      const currency = sellerCurrency();
+
+      document.getElementById('etaKpiSales').textContent = revenueText;
+      document.getElementById('etaKpiVisits').textContent = visitsCache.toLocaleString('fr-FR');
+      document.getElementById('etaKpiClients').textContent = clients.toLocaleString('fr-FR');
+      document.getElementById('etaKpiConversion').textContent = conversion.toFixed(2).replace('.', ',') + ' %';
+      document.getElementById('etaSummaryBody').innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+          <div><small style="color:#89918f">Chiffre d’affaires confirmé</small><strong style="display:block">${escapeHtml(revenueText)}</strong></div>
+          <div><small style="color:#89918f">Visites</small><strong style="display:block">${visitsCache.toLocaleString('fr-FR')}</strong></div>
+          <div><small style="color:#89918f">Clients</small><strong style="display:block">${clients.toLocaleString('fr-FR')}</strong></div>
+          <div><small style="color:#89918f">Taux de conversion</small><strong style="display:block">${conversion.toFixed(2).replace('.', ',')} %</strong></div>
+        </div><p style="color:#89918f;font-size:.75rem;margin:16px 0 0">Devise de la boutique : ${escapeHtml(currency)}</p>`;
+      document.getElementById('etaVisitsBody').textContent = `${visitsCache.toLocaleString('fr-FR')} visite(s) enregistrée(s).`;
+      document.getElementById('etaClientsBody').textContent = `${clients.toLocaleString('fr-FR')} client(s) distinct(s) ayant passé au moins une commande.`;
+      document.getElementById('etaConversionBody').textContent = `${conversion.toFixed(2).replace('.', ',')} % — ${paid.length} commande(s) confirmée(s) pour ${visitsCache.toLocaleString('fr-FR')} visite(s).`;
+
+      // Met également à jour les montants déjà visibles sur le tableau de bord.
+      const homeTotal = document.getElementById('statTotalRevenue');
+      if (homeTotal) homeTotal.textContent = await sellerMoney(orderCache.filter(o => paidStatuses.includes(o.status)).reduce((n, o) => n + Number(o.amount_fcfa || 0), 0));
+      const home7d = document.getElementById('statRevenue7d');
+      if (home7d) {
+        const since = Date.now() - 7 * 86400000;
+        const total7d = orderCache.filter(o => paidStatuses.includes(o.status) && new Date(o.created_at).getTime() >= since).reduce((n, o) => n + Number(o.amount_fcfa || 0), 0);
+        home7d.textContent = await sellerMoney(total7d);
+      }
+      const salesAmount = document.getElementById('statRevenue');
+      if (salesAmount) salesAmount.textContent = await sellerMoney(revenue);
+      const totalPaidOut = payouts.reduce((sum, payout) => sum + Number(payout.amount_fcfa || 0), 0);
+      const pendingTotal = pendingWithdrawals.reduce((sum, withdrawal) => sum + Number(withdrawal.amount_fcfa || 0), 0);
+      const totalSales = orderCache.filter(o => paidStatuses.includes(o.status)).reduce((n, o) => n + Number(o.amount_fcfa || 0), 0);
+      const vendorShare = Math.round(totalSales * 0.9);
+      const balanceValues = {
+        statTotalSales: totalSales,
+        statCommission: totalSales - vendorShare,
+        statPaidOut: totalPaidOut,
+        statBalanceOwed: vendorShare - totalPaidOut - pendingTotal
+      };
+      for (const [id, value] of Object.entries(balanceValues)) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = await sellerMoney(value);
+      }
+      renderSalesList();
+    } catch (error) {
+      const summary = document.getElementById('etaSummaryBody');
+      if (summary) summary.textContent = error.message || 'Impossible de charger les statistiques. Réessaie.';
+    }
+  }
+
+  async function renderSalesList(filter = document.querySelector('[data-order-filter].active')?.dataset.orderFilter || 'all') {
+    const target = document.getElementById('etaSalesList');
+    if (!target) return;
+    const list = filter === 'all' ? orderCache : orderCache.filter(o => o.__payment.key === filter);
+    if (!list.length) {
+      target.innerHTML = '<div class="empty">Aucune vente dans cette catégorie.</div>';
+      return;
+    }
+    const html = [];
+    for (const order of list) {
+      html.push(`<button class="eta-order" type="button" data-order-id="${escapeHtml(order.id)}">
+        <span class="eta-order-main"><strong>${escapeHtml(order.customer_name || 'Client')}</strong>
+        <small>${escapeHtml(order.product_name_snapshot || 'Produit')} · ${escapeHtml(order.tracking_code || '')}</small></span>
+        <span class="eta-order-side"><strong>${escapeHtml(await sellerMoney(order.amount_fcfa))}</strong>
+        <small>${escapeHtml(order.__payment.label)}</small></span></button>`);
+    }
+    target.innerHTML = html.join('');
+    target.querySelectorAll('[data-order-id]').forEach(button => button.addEventListener('click', () => {
+      const order = orderCache.find(o => String(o.id) === button.dataset.orderId);
+      if (order) showOrderDetail(order);
+    }));
+  }
+
+  async function showOrderDetail(order) {
+    const content = document.getElementById('etaOrderDetailContent');
+    const payments = Array.isArray(order.dp_payments) ? order.dp_payments : [];
+    const rows = [
+      ['Client', order.customer_name], ['Téléphone', order.customer_phone],
+      ['E-mail', order.customer_email], ['Produit', order.product_name_snapshot],
+      ['Montant', await sellerMoney(order.amount_fcfa)], ['Référence', order.tracking_code || order.id],
+      ['Date', order.created_at ? new Date(order.created_at).toLocaleString('fr-FR') : '—'],
+      ['Statut', order.__payment.label], ['Paiement', payments.map(p => p.status).filter(Boolean).join(', ')],
+      ['Adresse', order.delivery_address], ['Quartier', order.delivery_district],
+      ['Ville', order.delivery_city], ['Pays client', order.buyer_country_code],
+      ['Mode de livraison', order.delivery_zone], ['Suivi logistique', order.logistics_status]
+    ];
+    content.innerHTML = rows.filter(([, value]) => value !== null && value !== undefined && value !== '')
+      .map(([label, value]) => `<div class="eta-detail-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`).join('');
+    document.getElementById('etaOrderDetailOverlay').classList.add('open');
+  }
+
+  function closeOrderDetail() {
+    document.getElementById('etaOrderDetailOverlay')?.classList.remove('open');
+  }
+
+  function setupNavigation() {
+    document.querySelectorAll('.nav-item[data-tab="balance"]').forEach(button => {
+      button.dataset.tab = 'statistics';
+      button.setAttribute('onclick', "goToTab('statistics')");
+      button.innerHTML = '<span class="nav-icon">▥</span>Statistiques';
+    });
+    if (typeof window.goToTab === 'function' && !window.goToTab.__etaWrapped) {
+      const original = window.goToTab;
+      const wrapped = function(tabName) {
+        original(tabName);
+        if (tabName === 'statistics') refreshStatistics();
+      };
+      wrapped.__etaWrapped = true;
+      window.goToTab = wrapped;
+    }
+    if (typeof window.showDashboard === 'function' && !window.showDashboard.__etaWrapped) {
+      const originalShow = window.showDashboard;
+      const wrappedShow = function(...args) {
+        const result = originalShow.apply(this, args);
+        setTimeout(() => { ensurePanel(); refreshStatistics(); }, 900);
+        return result;
+      };
+      wrappedShow.__etaWrapped = true;
+      window.showDashboard = wrappedShow;
+    }
+  }
+
+  async function boot() {
+    addStyles();
+    ensurePanel();
+    setupNavigation();
+    for (let i = 0; i < 20; i++) {
+      if (currentStore?.id && session?.access_token) {
+        ensurePanel();
+        setupNavigation();
+        refreshStatistics();
+        return;
+      }
+      await wait(400);
+      ensurePanel();
+      setupNavigation();
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOrderDetail(); });
 })();
 </script>
 
