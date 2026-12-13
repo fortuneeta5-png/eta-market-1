@@ -771,6 +771,21 @@
 }
 </style>
 
+<style id="eta-live-event-dashboard-styles">
+#dashboard .quick-actions .eta-event-action,#dashboard .eta-product-head-actions .btn-ghost{background:#fff;border:1px solid rgba(230,57,70,.22);color:#b72b37;box-shadow:none}
+#dashboard .quick-actions .eta-event-action{min-width:0}
+#dashboard .eta-product-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#dashboard .eta-product-head-actions button{padding:10px 14px;font-size:12px}
+#dashboard .eta-subnav button span svg{vertical-align:middle}
+@media(max-width:767px){
+#dashboard .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#dashboard .quick-actions button:first-child{grid-column:auto!important}
+#dashboard .quick-actions button:nth-child(3){grid-column:1/-1}
+#dashboard .eta-products-head{align-items:flex-start!important}
+#dashboard .eta-product-head-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+#dashboard .eta-product-head-actions button{min-width:0;padding:10px 7px;font-size:11px}
+}
+</style>
 </head>
 <body>
 
@@ -944,7 +959,7 @@
     <button class="nav-item" data-tab="products" onclick="goToTab('products')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9"/></svg></span>Produits</button>
     <button class="nav-item" data-tab="sales" onclick="goToTab('sales')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14H4V5a1 1 0 0 1 1-1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Ventes</button>
     <button class="nav-item" data-tab="balance" onclick="goToTab('balance')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.7-1.8-1-3-1-1.8 0-3 .9-3 2.2s1.2 2 3 2.3 3 .9 3 2.3-1.2 2.3-3.2 2.3c-1.2 0-2.4-.4-3.2-1.2M12 5.5v13"/></svg></span>Solde</button>
-    <button class="nav-item eta-live-nav" type="button" disabled aria-disabled="true" title="La rubrique Live n'est pas encore présente dans ce fichier"><span class="nav-icon">▷</span>Live <small>Bientôt</small></button>
+    <button class="nav-item eta-live-nav" type="button" onclick="window.location.href='live.html'"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg></span>Live</button>
     <button class="nav-item" data-tab="statistics" onclick="goToTab('statistics')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span>Stats</button>
     <button class="nav-item" data-tab="menu" onclick="goToTab('menu')"><span class="nav-icon">☷</span>Ma boutique</button>
     <button class="nav-item" data-tab="settings" onclick="goToTab('settings')"><span class="nav-icon">⌘</span>Clé API</button>
@@ -964,7 +979,8 @@
         <div class="stat-card"><div class="stat-num" id="statUniqueCustomers">—</div><div class="stat-lbl">Clients</div></div>
       </div>
       <div class="quick-actions">
-        <button class="btn btn-primary" onclick="goToTab('products')">+ Ajouter un produit</button>
+        <button class="btn btn-ghost eta-event-action" type="button" onclick="openLiveEventModal()">＋ Créer un événement</button>
+        <button class="btn btn-primary eta-product-action" onclick="goToTab('products')">＋ Ajouter un produit</button>
         <button class="btn btn-ghost" onclick="goToTab('menu'); setTimeout(()=>document.getElementById('promoCodeInput')?.scrollIntoView({behavior:'smooth'}), 100);">🏷️ Créer une promo</button>
       </div>
       <div class="panel">
@@ -999,7 +1015,8 @@
     <div class="eta-subnav" aria-label="Raccourcis du menu">
       <button type="button" onclick="goToTab('balance')"><span>◉</span>Solde et retraits</button>
       <button type="button" onclick="showMenuTools()"><span>🏪</span>Ma boutique &amp; outils</button>
-      <button type="button" onclick="goToTab('settings')"><span>⌘</span>Clé API</button>
+      <button type="button" onclick="goToTab('settings')"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="3"/><path d="m10.5 12.5 8-8 3 3-8 8M16 7l2 2"/></svg></span>Clé API</button>
+      <button type="button" onclick="window.location.href='live.html'"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 5 11 7-11 7z"/></svg></span>Live</button>
     </div>
     <div class="menu-content" id="menuToolsMain">
     <div class="store-banner" id="storeBanner">
@@ -1127,7 +1144,7 @@
     <!-- ONGLET PRODUITS -->
     <div class="tab-panel" data-tab="products">
     <div class="panel" id="productCreatePanel">
-      <div class="panel-head" style="gap:12px;flex-wrap:wrap;"><div><h3>Mes produits</h3><div style="font-size:12px;color:#89918f;margin-top:4px;">Gère tes produits et leurs fichiers</div></div><button class="btn btn-primary" type="button" id="toggleProductFormBtn" onclick="toggleProductForm(true)" style="padding:11px 16px;font-size:12px;">+ Ajouter un produit</button></div>
+      <div class="panel-head eta-products-head" style="gap:12px;flex-wrap:wrap;"><div><h3>Mes produits</h3><div style="font-size:12px;color:#89918f;margin-top:4px;">Gère tes produits et leurs fichiers</div></div><div class="eta-product-head-actions"><button class="btn btn-ghost" type="button" onclick="openLiveEventModal()">＋ Créer un événement</button><button class="btn btn-primary" type="button" id="toggleProductFormBtn" onclick="toggleProductForm(true)">＋ Ajouter un produit</button></div></div>
       <div class="panel-body" id="productFormBody" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;"><strong id="productFormTitle">Nouveau produit</strong><button type="button" class="btn btn-ghost" onclick="toggleProductForm(false)">Fermer</button></div>
         <label class="upload-zone" id="uploadZone">
@@ -1468,9 +1485,48 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     <button class="nav-item active" data-tab="home" onclick="goToTab('home')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Accueil</button>
     <button class="nav-item" data-tab="products" onclick="goToTab('products')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v9"/></svg></span>Produits</button>
     <button class="nav-item" data-tab="sales" onclick="goToTab('sales')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14H4V5a1 1 0 0 1 1-1Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Ventes</button>
-    <button class="nav-item eta-live-nav" type="button" disabled aria-disabled="true" title="La rubrique Live n'est pas encore présente dans ce fichier"><span class="nav-icon">▷</span>Live</button>
+    
     <button class="nav-item" data-tab="statistics" onclick="goToTab('statistics')"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></span>Stats</button>
     <button class="nav-item" data-tab="menu" onclick="goToTab('menu')"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>Menu</button>
+  </div>
+</div>
+
+<!-- Création d'un événement EtaChop Live depuis le tableau de bord -->
+<div id="liveEventCreateOverlay" style="display:none;position:fixed;inset:0;background:rgba(20,18,31,.58);z-index:120;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;border-radius:18px;padding:22px;width:min(100%,620px);max-height:92vh;overflow:auto;box-shadow:0 18px 60px rgba(0,0,0,.2);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;">
+      <div><h3 style="font-size:1.15rem;">Créer un événement Live</h3><p style="font-size:12px;color:#78817f;margin-top:4px;">Prépare ton événement et partage-le avec ton audience.</p></div>
+      <button type="button" class="btn btn-ghost" onclick="closeLiveEventModal()" aria-label="Fermer">✕</button>
+    </div>
+    <form id="liveEventCreateForm" onsubmit="submitLiveEvent(event)">
+      <label class="upload-zone" id="liveEventCoverZone" style="padding:15px;margin:14px 0;">
+        <div id="liveEventCoverPlaceholder"><div style="font-size:1.8rem;margin-bottom:5px;">▧</div><div class="hint">Ajouter l'image de couverture (obligatoire)</div></div>
+        <img id="liveEventCoverPreview" alt="Aperçu de la couverture" style="display:none;max-width:100%;max-height:180px;border-radius:10px;object-fit:cover;">
+        <input id="liveEventCoverInput" type="file" accept="image/jpeg,image/png,image/webp" required onchange="previewLiveEventCover(event)">
+      </label>
+      <div class="field"><label for="liveEventTitle">Titre de l'événement</label><input id="liveEventTitle" name="title" required minlength="3" maxlength="180" placeholder="Ex. Masterclass marketing digital"></div>
+      <div class="field"><label for="liveEventDescription">Description</label><textarea id="liveEventDescription" name="description" rows="3" placeholder="Présente le programme, les sujets et les objectifs."></textarea></div>
+      <div class="row2">
+        <div class="field"><label for="liveEventType">Type d'événement</label><select id="liveEventType" name="event_type"><option value="training">Formation</option><option value="workshop">Atelier</option><option value="webinar">Webinaire / conférence</option><option value="consultation">Consultation</option></select></div>
+        <div class="field"><label for="liveEventFormat">Format</label><select id="liveEventFormat" name="audience_mode"><option value="interactive">Salle interactive</option><option value="webinar">Webinaire</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="liveEventStart">Date et heure de début</label><input id="liveEventStart" name="starts_at" type="datetime-local" required></div>
+        <div class="field"><label for="liveEventEnd">Date et heure de fin</label><input id="liveEventEnd" name="ends_at" type="datetime-local" required></div>
+      </div>
+      <div class="field"><label for="liveEventAccess">Tarification</label><select id="liveEventAccess" name="access_type" onchange="toggleLiveEventPrice()"><option value="free">Gratuit</option><option value="paid">Payant</option></select></div>
+      <div class="field" id="liveEventPriceWrap" style="display:none;"><label for="liveEventPrice">Prix de participation (FCFA)</label><input id="liveEventPrice" name="price_amount" type="number" min="200" step="1" placeholder="Ex. 2500"><small style="display:block;color:#7b8582;margin-top:5px;font-size:11px;">Le paiement passe par le checkout EtaChop existant. Minimum : 200 FCFA.</small></div>
+      <div class="row2">
+        <div class="field"><label for="liveEventCapacity">Nombre de places (facultatif)</label><input id="liveEventCapacity" name="capacity" type="number" min="1" placeholder="Illimité"></div>
+        <div class="field"><label for="liveEventVisibility">Visibilité</label><select id="liveEventVisibility" name="visibility"><option value="public">Public</option><option value="unlisted">Non répertorié</option><option value="private">Privé</option></select></div>
+      </div>
+      <div class="field"><label for="liveEventPublish">Publication</label><select id="liveEventPublish" name="publish"><option value="true">Publier maintenant</option><option value="false">Enregistrer en brouillon</option></select></div>
+      <div id="liveEventCreateMessage" class="form-msg" role="status" style="margin:10px 0;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeLiveEventModal()">Annuler</button>
+        <button type="submit" class="btn btn-primary" id="liveEventSubmitBtn" style="flex:1;">Créer l'événement</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1599,6 +1655,65 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
   let selectedEditDigitalFile = null;
   let digitalPriceMode = 'paid';
   let editDigitalPriceMode = 'paid';
+
+
+  // ---------- Création d'événements EtaChop Live depuis le dashboard ----------
+  let liveEventCoverFile = null;
+  function openLiveEventModal(){
+    const overlay=document.getElementById('liveEventCreateOverlay');if(!overlay)return;
+    overlay.style.display='flex';document.body.style.overflow='hidden';
+    const start=document.getElementById('liveEventStart'),end=document.getElementById('liveEventEnd');
+    if(start&&!start.value){const d=new Date(Date.now()+60*60*1000);start.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+    if(end&&!end.value){const d=new Date(Date.now()+2*60*60*1000);end.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+    toggleLiveEventPrice();
+  }
+  function closeLiveEventModal(){const overlay=document.getElementById('liveEventCreateOverlay');if(overlay)overlay.style.display='none';document.body.style.overflow='';}
+  function toggleLiveEventPrice(){
+    const paid=document.getElementById('liveEventAccess')?.value==='paid',wrap=document.getElementById('liveEventPriceWrap'),price=document.getElementById('liveEventPrice');
+    if(wrap)wrap.style.display=paid?'block':'none';if(price){price.required=paid;if(!paid)price.value='';}
+  }
+  function previewLiveEventCover(event){
+    const file=event.target.files&&event.target.files[0];if(!file)return;
+    const msg=document.getElementById('liveEventCreateMessage');
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024){event.target.value='';liveEventCoverFile=null;msg.textContent='Choisis une image JPG, PNG ou WebP de 5 Mo maximum.';msg.style.color='#b42332';return;}
+    liveEventCoverFile=file;const preview=document.getElementById('liveEventCoverPreview');
+    preview.src=URL.createObjectURL(file);preview.style.display='block';document.getElementById('liveEventCoverPlaceholder').style.display='none';msg.textContent='';
+  }
+  async function uploadLiveEventCover(file){
+    if(!currentStore?.id||!session?.access_token)throw new Error('Ta session vendeur ou ta boutique est introuvable. Reconnecte-toi puis réessaie.');
+    const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+    const filename=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36))+'.'+ext;
+    const objectPath=currentStore.id+'/live-events/'+filename;
+    const uploadUrl=SUPABASE_URL+'/storage/v1/object/dp-assets/'+objectPath.split('/').map(encodeURIComponent).join('/');
+    const response=await fetch(uploadUrl,{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':file.type||'image/jpeg','x-upsert':'false'},body:file});
+    if(!response.ok){const detail=await response.text().catch(()=> '');throw new Error('Envoi de l’image impossible ('+response.status+'). '+detail.slice(0,180));}
+    return SUPABASE_URL+'/storage/v1/object/public/dp-assets/'+objectPath.split('/').map(encodeURIComponent).join('/');
+  }
+  async function submitLiveEvent(ev){
+    ev.preventDefault();const form=ev.currentTarget,btn=document.getElementById('liveEventSubmitBtn'),msg=document.getElementById('liveEventCreateMessage');
+    const setMsg=(text,error)=>{msg.textContent=text;msg.style.color=error?'#b42332':'#197044';};
+    if(!session?.access_token||!session?.user?.id){setMsg('Ta session a expiré. Reconnecte-toi à EtaChop.',true);return;}
+    if(!currentStore?.id){setMsg('Ta boutique n’est pas encore chargée. Actualise le tableau de bord.',true);return;}
+    if(!liveEventCoverFile){setMsg('Ajoute une image de couverture pour ton événement.',true);return;}
+    const values=Object.fromEntries(new FormData(form).entries()),paid=values.access_type==='paid',price=paid?Number(values.price_amount):0;
+    if(paid&&(!Number.isInteger(price)||price<200)){setMsg('Le prix doit être un montant entier d’au moins 200 FCFA.',true);return;}
+    if(new Date(values.ends_at)<=new Date(values.starts_at)){setMsg('La date de fin doit être après la date de début.',true);return;}
+    btn.disabled=true;btn.textContent='Création en cours…';
+    try{
+      setMsg('Envoi de l’image de couverture…',false);const coverUrl=await uploadLiveEventCover(liveEventCoverFile);
+      setMsg('Enregistrement de ton événement…',false);
+      const response=await fetch(SUPABASE_URL+'/functions/v1/live-api',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({
+        action:'create-event',title:values.title.trim(),description:values.description.trim(),event_type:values.event_type,audience_mode:values.audience_mode,
+        starts_at:values.starts_at,ends_at:values.ends_at,access_type:values.access_type,price_amount:price,currency_code:currentStore.currency_code||'XAF',
+        capacity:values.capacity?Number(values.capacity):null,visibility:values.visibility,publish:values.publish==='true',timezone:'Africa/Brazzaville',recording_enabled:false,cover_url:coverUrl
+      })});
+      const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Impossible de créer cet événement (HTTP '+response.status+').');
+      setMsg('Événement créé avec succès. Tu peux le retrouver dans EtaChop Live.',false);
+      form.reset();liveEventCoverFile=null;const preview=document.getElementById('liveEventCoverPreview');preview.style.display='none';preview.removeAttribute('src');
+      document.getElementById('liveEventCoverPlaceholder').style.display='block';toggleLiveEventPrice();setTimeout(()=>closeLiveEventModal(),1400);
+    }catch(error){setMsg(error.message||'Une erreur est survenue.',true);}
+    finally{btn.disabled=false;btn.textContent="Créer l'événement";}
+  }
 
   function toggleProductForm(open){
     const body=document.getElementById('productFormBody');
