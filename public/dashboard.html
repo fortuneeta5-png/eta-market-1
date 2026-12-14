@@ -979,7 +979,7 @@
         <div class="stat-card"><div class="stat-num" id="statUniqueCustomers">—</div><div class="stat-lbl">Clients</div></div>
       </div>
       <div class="quick-actions">
-        <button class="btn btn-ghost eta-event-action" type="button" onclick="openLiveEventModal()">＋ Créer un événement</button>
+        <button class="btn btn-ghost eta-event-action" type="button">＋ Créer un événement</button>
         <button class="btn btn-primary eta-product-action" onclick="goToTab('products')">＋ Ajouter un produit</button>
         <button class="btn btn-ghost" onclick="goToTab('menu'); setTimeout(()=>document.getElementById('promoCodeInput')?.scrollIntoView({behavior:'smooth'}), 100);">🏷️ Créer une promo</button>
       </div>
@@ -1144,7 +1144,7 @@
     <!-- ONGLET PRODUITS -->
     <div class="tab-panel" data-tab="products">
     <div class="panel" id="productCreatePanel">
-      <div class="panel-head eta-products-head" style="gap:12px;flex-wrap:wrap;"><div><h3>Mes produits</h3><div style="font-size:12px;color:#89918f;margin-top:4px;">Gère tes produits et leurs fichiers</div></div><div class="eta-product-head-actions"><button class="btn btn-ghost" type="button" onclick="openLiveEventModal()">＋ Créer un événement</button><button class="btn btn-primary" type="button" id="toggleProductFormBtn" onclick="toggleProductForm(true)">＋ Ajouter un produit</button></div></div>
+      <div class="panel-head eta-products-head" style="gap:12px;flex-wrap:wrap;"><div><h3>Mes produits</h3><div style="font-size:12px;color:#89918f;margin-top:4px;">Gère tes produits et leurs fichiers</div></div><div class="eta-product-head-actions"><button class="btn btn-ghost eta-event-action" type="button">＋ Créer un événement</button><button class="btn btn-primary" type="button" id="toggleProductFormBtn" onclick="toggleProductForm(true)">＋ Ajouter un produit</button></div></div>
       <div class="panel-body" id="productFormBody" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;"><strong id="productFormTitle">Nouveau produit</strong><button type="button" class="btn btn-ghost" onclick="toggleProductForm(false)">Fermer</button></div>
         <label class="upload-zone" id="uploadZone">
@@ -1498,7 +1498,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
       <div><h3 style="font-size:1.15rem;">Créer un événement Live</h3><p style="font-size:12px;color:#78817f;margin-top:4px;">Prépare ton événement et partage-le avec ton audience.</p></div>
       <button type="button" class="btn btn-ghost" onclick="closeLiveEventModal()" aria-label="Fermer">✕</button>
     </div>
-    <form id="liveEventCreateForm" onsubmit="submitLiveEvent(event)">
+    <form id="liveEventCreateForm">
       <label class="upload-zone" id="liveEventCoverZone" style="padding:15px;margin:14px 0;">
         <div id="liveEventCoverPlaceholder"><div style="font-size:1.8rem;margin-bottom:5px;">▧</div><div class="hint">Ajouter l'image de couverture (obligatoire)</div></div>
         <img id="liveEventCoverPreview" alt="Aperçu de la couverture" style="display:none;max-width:100%;max-height:180px;border-radius:10px;object-fit:cover;">
@@ -1714,6 +1714,33 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     }catch(error){setMsg(error.message||'Une erreur est survenue.',true);}
     finally{btn.disabled=false;btn.textContent="Créer l'événement";}
   }
+
+  // Les boutons HTML utilisent des gestionnaires inline. On expose explicitement
+  // les fonctions Live sur window pour garantir leur disponibilité au clic.
+  window.openLiveEventModal = openLiveEventModal;
+  window.closeLiveEventModal = closeLiveEventModal;
+  window.toggleLiveEventPrice = toggleLiveEventPrice;
+  window.previewLiveEventCover = previewLiveEventCover;
+  window.submitLiveEvent = submitLiveEvent;
+
+  // Secours fiable : branche aussi les événements directement sur les éléments.
+  // Le drapeau évite de connecter deux fois les mêmes écouteurs si le script est relancé.
+  (function bindLiveEventControls(){
+    const openButtons = document.querySelectorAll('.eta-event-action, .eta-products-head button[onclick*="openLiveEventModal"]');
+    openButtons.forEach(button => {
+      if (button.dataset.etaLiveBound === '1') return;
+      button.dataset.etaLiveBound = '1';
+      button.addEventListener('click', function(event){
+        event.preventDefault();
+        window.openLiveEventModal();
+      });
+    });
+    const form = document.getElementById('liveEventCreateForm');
+    if (form && form.dataset.etaLiveBound !== '1') {
+      form.dataset.etaLiveBound = '1';
+      form.addEventListener('submit', window.submitLiveEvent);
+    }
+  })();
 
   function toggleProductForm(open){
     const body=document.getElementById('productFormBody');
