@@ -103,7 +103,7 @@
   #buyerCountry,#buyerNetwork,#zoneSelect{color-scheme:light!important;background-color:#fff!important;color:#26332e!important}
   #buyerCountry option,#buyerNetwork option,#zoneSelect option{background:#fff!important;color:#26332e!important}
   .eta-live-card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.045)}
-  .eta-live-card img{width:100%;height:145px;object-fit:cover;background:#f1f1f1}
+  .eta-live-card img{display:block;width:100%;aspect-ratio:16/9;height:auto;max-height:300px;object-fit:cover;background:#eef1ef}.eta-live-cover-placeholder{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#f2f3f3,#e5e9e7);color:#66716b;font-weight:800}.eta-live-description{font-size:.84rem;line-height:1.6;color:#4d5853;white-space:pre-line;margin:10px 0 12px}.eta-live-actions{display:flex;gap:8px;flex-wrap:wrap}.eta-live-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 15px;border-radius:11px;text-decoration:none;font-weight:800;text-align:center;flex:1}.eta-live-register{background:#e63946;color:white}.eta-live-join{background:#fff;color:#e63946;border:1px solid #e8d1d3}.eta-live-join[aria-disabled="true"]{display:none}
   .eta-live-card-body{padding:14px}
   .eta-live-card h3{font-size:.98rem;margin:0 0 7px}
   .eta-live-card .eta-live-meta{font-size:.76rem;color:#68736e;line-height:1.55;margin-bottom:9px}
@@ -1040,15 +1040,21 @@
       const events=data.events||[];
       liveEventProductIds=new Set(events.filter(e=>e.product_id).map(e=>e.product_id));
       if(!events.length){section.style.display='none';return;}
+      const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       grid.innerHTML=events.map(e=>{
         const registerUrl=e.access_type==='paid'&&e.product_id
           ? `${location.origin}/store.html?s=${encodeURIComponent(store.slug)}&p=${encodeURIComponent(e.product_id)}`
           : etaLiveUrl(e.id,'register');
         const joinUrl=etaLiveUrl(e.id,'join');
-        const cover=e.cover_url?`<img src="${String(e.cover_url).replace(/"/g,'&quot;')}" alt="" loading="lazy">`:'';
-        const price=e.access_type==='paid'?`${Number(e.price_amount||0).toLocaleString('fr-FR')} ${e.currency_code||'FCFA'}`:'Gratuit';
+        const rawCover=String(e.cover_url||'');
+        const optimizedCover=rawCover.includes('/storage/v1/object/public/')?rawCover.replace('/storage/v1/object/public/','/storage/v1/render/image/public/')+'?width=1200&quality=78&resize=contain':rawCover;
+        const cover=rawCover?`<img src="${esc(optimizedCover)}" data-original-src="${esc(rawCover)}" alt="Image de ${esc(e.title||'événement')}" loading="eager" decoding="async" fetchpriority="high" onerror="if(this.dataset.fallback!=='1'){this.dataset.fallback='1';this.src=this.dataset.originalSrc}else{this.outerHTML='<div class=\'eta-live-cover-placeholder\'>Image de l’événement</div>'}">`:`<div class="eta-live-cover-placeholder" aria-label="Image non disponible">Image de l’événement</div>`;
+        const price=e.access_type==='paid'?`${Number(e.price_amount||0).toLocaleString('fr-FR')} ${esc(e.currency_code||'FCFA')}`:'Gratuit';
         const registerLabel=e.access_type==='paid'?'S’inscrire / Acheter':'S’inscrire gratuitement';
-        return `<article class="eta-live-card">${cover}<div class="eta-live-card-body"><h3>${String(e.title||'Événement').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</h3><div class="eta-live-meta">${etaLiveDate(e.starts_at)} · ${e.audience_mode==='webinar'?'Webinaire':'Interactif'}</div><div class="eta-live-price">${price}</div><div class="eta-live-actions"><a class="eta-live-register" href="${registerUrl}">${registerLabel}</a><a class="eta-live-join" href="${joinUrl}">Rejoindre</a></div></div></article>`;
+        const now=Date.now(),start=new Date(e.starts_at).getTime(),end=new Date(e.ends_at).getTime();
+        const canJoin=now>=start&&now<=end;
+        const description=esc(e.description||'Découvre le programme et réserve ta place pour cet événement EtaChop Live.');
+        return `<article class="eta-live-card">${cover}<div class="eta-live-card-body"><h3>${esc(e.title||'Événement')}</h3><div class="eta-live-meta">${etaLiveDate(e.starts_at)} · ${e.audience_mode==='webinar'?'Webinaire':'Interactif'}</div><div class="eta-live-description">${description}</div><div class="eta-live-price">${price}</div><div class="eta-live-actions"><a class="eta-live-register" href="${registerUrl}">${registerLabel}</a>${canJoin?`<a class="eta-live-join" href="${joinUrl}">Rejoindre</a>`:''}</div></div></article>`;
       }).join('');
       section.style.display='block';
     }catch(err){console.warn('EtaChop Live storefront:',err.message);section.style.display='none';}
