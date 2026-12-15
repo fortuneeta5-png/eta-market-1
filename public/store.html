@@ -102,6 +102,16 @@
   .product-info #stockBadge{color:#68736e!important;font-size:.8rem!important;margin:0 0 10px!important}
   #buyerCountry,#buyerNetwork,#zoneSelect{color-scheme:light!important;background-color:#fff!important;color:#26332e!important}
   #buyerCountry option,#buyerNetwork option,#zoneSelect option{background:#fff!important;color:#26332e!important}
+  .eta-live-card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.045)}
+  .eta-live-card img{width:100%;height:145px;object-fit:cover;background:#f1f1f1}
+  .eta-live-card-body{padding:14px}
+  .eta-live-card h3{font-size:.98rem;margin:0 0 7px}
+  .eta-live-card .eta-live-meta{font-size:.76rem;color:#68736e;line-height:1.55;margin-bottom:9px}
+  .eta-live-card .eta-live-price{font-size:.9rem;font-weight:800;color:var(--accent);margin-bottom:12px}
+  .eta-live-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .eta-live-actions a{display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:115px;padding:10px 12px;border-radius:10px;font-size:.78rem;font-weight:700;text-align:center}
+  .eta-live-register{background:var(--accent);color:#fff}
+  .eta-live-join{background:#fff;color:var(--ink);border:1px solid var(--line)}
 
 </style>
 </head>
@@ -125,6 +135,13 @@
 </div>
 
 <a id="whatsappBtn" href="#" target="_blank" class="whatsapp-btn" style="display:none;">💬</a>
+
+<section id="liveEventsSection" class="wrap" style="display:none;padding-top:18px;padding-bottom:8px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+    <div><h2 style="font-size:1.2rem;margin-bottom:4px;">Événements à venir</h2><p style="font-size:.82rem;color:#666;">Inscris-toi à une formation ou rejoins un événement en direct.</p></div>
+  </div>
+  <div id="liveEventsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px;"></div>
+</section>
 
 <div class="wrap">
   <!-- grid view -->
@@ -856,6 +873,17 @@
       const promoCode = document.getElementById('promoInput').value.trim().toUpperCase() || null;
       const total = getEffectiveProductPrice(currentProduct) - appliedDiscount + selectedZoneFee;
 
+      // Si ce produit numérique correspond à un accès Live, on rattache la commande à l'événement.
+      let linkedLiveEvent = null;
+      if(isDigitalOrder){
+        const liveCheck = await fetch(LIVE_API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':LIVE_ANON_KEY},body:JSON.stringify({action:'get-event-by-product',product_id:currentProduct.id})});
+        const liveData = await liveCheck.json().catch(()=>({}));
+        if(!liveCheck.ok) throw new Error(liveData.error||'Impossible de vérifier cet accès Live.');
+        linkedLiveEvent = liveData.event || null;
+      }
+      if(linkedLiveEvent && (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))
+        throw new Error('Pour recevoir ton accès Live, renseigne une adresse e-mail valide.');
+
       // 1. Enregistre d'abord la commande (statut "en attente"), pour avoir un identifiant réel
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_order`, {
         method: 'POST',
@@ -878,6 +906,13 @@
       const realOrderId = orderResult[0]?.order_id;
       const trackingCode = orderResult[0]?.tracking_code;
       if(!realOrderId) throw new Error("La commande n'a pas pu être créée. Réessaie.");
+
+      // L'inscription payante est préparée avant SasPay; le webhook confirmera l'accès après paiement.
+      if(linkedLiveEvent){
+        const liveRegistrationRes=await fetch(LIVE_API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':LIVE_ANON_KEY},body:JSON.stringify({action:'register-paid',event_id:linkedLiveEvent.id,order_id:realOrderId,email:email.trim().toLowerCase(),customer_name:name})});
+        const liveRegistrationData=await liveRegistrationRes.json().catch(()=>({}));
+        if(!liveRegistrationRes.ok)throw new Error(liveRegistrationData.error||'Impossible de préparer ton inscription à cet événement.');
+      }
 
       // Produit numérique gratuit : aucune demande SasPay ne doit être créée.
       if(isFreeDigitalOrder){
@@ -986,6 +1021,39 @@
     return matches.length > 1 ? `${base}-${String(product.id).slice(0,6)}` : base;
   }
 
+  const LIVE_API_URL = `${SUPABASE_URL}/functions/v1/live-api`;
+  const LIVE_ANON_KEY = 'sb_publishable_eLCGuXD6ZxMcl0aF1PtR7w_k-qFDvqT';
+  let liveEventProductIds = new Set();
+  function etaLiveDate(value){
+    try{return new Date(value).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});}catch(e){return '';}
+  }
+  function etaLiveUrl(eventId,mode){
+    const u=new URL('/live.html',location.origin);u.searchParams.set('event',eventId);u.searchParams.set('mode',mode);return u.toString();
+  }
+  async function loadStoreLiveEvents(store){
+    const section=document.getElementById('liveEventsSection'),grid=document.getElementById('liveEventsGrid');
+    if(!section||!grid||!store?.id)return;
+    try{
+      const res=await fetch(LIVE_API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':LIVE_ANON_KEY},body:JSON.stringify({action:'list-store-events',store_id:store.id})});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok)throw new Error(data.error||'Événements indisponibles');
+      const events=data.events||[];
+      liveEventProductIds=new Set(events.filter(e=>e.product_id).map(e=>e.product_id));
+      if(!events.length){section.style.display='none';return;}
+      grid.innerHTML=events.map(e=>{
+        const registerUrl=e.access_type==='paid'&&e.product_id
+          ? `${location.origin}/store.html?s=${encodeURIComponent(store.slug)}&p=${encodeURIComponent(e.product_id)}`
+          : etaLiveUrl(e.id,'register');
+        const joinUrl=etaLiveUrl(e.id,'join');
+        const cover=e.cover_url?`<img src="${String(e.cover_url).replace(/"/g,'&quot;')}" alt="" loading="lazy">`:'';
+        const price=e.access_type==='paid'?`${Number(e.price_amount||0).toLocaleString('fr-FR')} ${e.currency_code||'FCFA'}`:'Gratuit';
+        const registerLabel=e.access_type==='paid'?'S’inscrire / Acheter':'S’inscrire gratuitement';
+        return `<article class="eta-live-card">${cover}<div class="eta-live-card-body"><h3>${String(e.title||'Événement').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</h3><div class="eta-live-meta">${etaLiveDate(e.starts_at)} · ${e.audience_mode==='webinar'?'Webinaire':'Interactif'}</div><div class="eta-live-price">${price}</div><div class="eta-live-actions"><a class="eta-live-register" href="${registerUrl}">${registerLabel}</a><a class="eta-live-join" href="${joinUrl}">Rejoindre</a></div></div></article>`;
+      }).join('');
+      section.style.display='block';
+    }catch(err){console.warn('EtaChop Live storefront:',err.message);section.style.display='none';}
+  }
+
   async function init(){
     if(!slug){
       document.getElementById('storeName').textContent = "Boutique introuvable";
@@ -1030,6 +1098,7 @@
       headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` },
     });
     const products = await prodRes.json();
+    await loadStoreLiveEvents(store);
     // Prépare la devise locale avant le rendu des prix de la boutique.
     if(!buyerCountryInitialized){ buyerCountryInitialized = true; await detectBuyerCountry(); }
 
@@ -1045,7 +1114,7 @@
       return;
     }
     logPageview(store.id, null);
-    showGrid(products);
+    showGrid(products.filter(p=>!liveEventProductIds.has(p.id)));
     loadReviews();
   }
 
