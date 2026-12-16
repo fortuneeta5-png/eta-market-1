@@ -80,7 +80,8 @@ main{max-width:1120px;margin:30px auto;padding:0 20px 56px}.hero{background:#fff
           <div class="field"><label>Format</label><select name="audience_mode"><option value="interactive">Salle interactive</option><option value="webinar">Webinaire</option></select></div>
           <div class="field"><label>Début</label><input name="starts_at" type="datetime-local" required></div>
           <div class="field"><label>Fin</label><input name="ends_at" type="datetime-local" required></div>
-          <div class="field"><label>Accès</label><select name="access_type"><option value="free">Gratuit</option><option value="paid">Payant</option></select></div>
+          <div class="field"><label>Accès</label><select name="access_type" id="liveAccessType"><option value="free">Gratuit</option><option value="paid">Payant</option></select></div>
+          <div class="field hidden" id="livePriceField"><label>Prix (FCFA)</label><input name="price_amount" id="livePriceAmount" type="number" min="200" step="1" placeholder="Ex. 5000"></div>
           <div class="field"><label>Capacité (optionnel)</label><input name="capacity" type="number" min="1" placeholder="Non définie"></div>
           <div class="field"><label>Visibilité</label><select name="visibility"><option value="public">Public</option><option value="unlisted">Non répertorié</option><option value="private">Privé</option></select></div>
           <div class="field"><label>Publication</label><select name="publish"><option value="true">Publier maintenant</option><option value="false">Brouillon</option></select></div>
@@ -141,12 +142,28 @@ async function publicCall(action,data){
  const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':ANON},body:JSON.stringify(Object.assign({action},data||{}))});
  const j=await res.json().catch(()=>({}));if(!res.ok)throw Error(j.error||'Erreur serveur '+res.status);return j;
 }
-async function call(action,data){
+async function call(action,data,retried=false){
   if(!session||!session.access_token)throw Error('Connecte-toi à EtaChop pour continuer.');
-  const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':ANON},body:JSON.stringify(Object.assign({action},data||{}))});
-  const j=await res.json().catch(()=>({}));
-  if(!res.ok)throw Error(j.error||'Erreur serveur '+res.status);
-  return j;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),25000);
+  try{
+    const res=await fetch(API,{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':ANON},body:JSON.stringify(Object.assign({action},data||{}))});
+    const j=await res.json().catch(()=>({}));
+    if(res.status===401&&!retried&&session.refresh_token){
+      const rr=await fetch('https://reghryppfweynclehwgv.supabase.co/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':ANON},body:JSON.stringify({refresh_token:session.refresh_token})});
+      const refreshed=await rr.json().catch(()=>({}));
+      if(rr.ok&&refreshed.access_token){
+        session={access_token:refreshed.access_token,refresh_token:refreshed.refresh_token,user:refreshed.user};
+        localStorage.setItem('vendoSession',JSON.stringify(session));
+        return await call(action,data,true);
+      }
+    }
+    if(!res.ok)throw Error(j.error||'Erreur serveur '+res.status);
+    return j;
+  }catch(err){
+    if(err.name==='AbortError')throw Error('Le serveur met trop de temps à répondre. Vérifie d’abord « Mes événements » avant de relancer la création.');
+    throw err;
+  }finally{clearTimeout(timer)}
 }
 function tab(name){
   document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
@@ -155,7 +172,7 @@ function tab(name){
   if(name==='events')loadPublic();if(name==='mine')loadMine();
 }
 function date(v){return new Date(v).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})}
-let myStoreSlug='';
+let myStoreSlug='',myStoreCurrency='XAF';
 function invitationUrl(e,mode='register'){
   // Le lien d'inscription payant passe par la fiche produit EtaChop et son checkout habituel.
   if(mode==='register' && e.product_id && myStoreSlug){
@@ -242,19 +259,56 @@ async function loadPublic(){
 }
 async function loadMine(){
   const root=$('mineList');root.innerHTML='<div class="empty">Chargement…</div>';
-  try{const j=await call('list-mine',{});myStoreSlug=j.store?.slug||'';root.replaceChildren(...(j.events||[]).map(e=>eventCard(e,true)));if(!j.events||!j.events.length)root.innerHTML='<div class="empty">Tu n’as pas encore créé d’événement.</div>'}
+  try{const j=await call('list-mine',{});myStoreSlug=j.store?.slug||'';myStoreCurrency=j.store?.currency_code||'XAF';root.replaceChildren(...(j.events||[]).map(e=>eventCard(e,true)));if(!j.events||!j.events.length)root.innerHTML='<div class="empty">Tu n’as pas encore créé d’événement.</div>'}
   catch(e){root.innerHTML='<div class="empty"></div>';root.firstChild.textContent=e.message}
 }
 async function register(e){
   try{const j=await call('register-free',{event_id:e.id});alert(j.waitlisted?j.message:'Inscription confirmée.');loadPublic()}
   catch(err){alert(err.message)}
 }
+const liveAccessType=$('liveAccessType'),livePriceField=$('livePriceField'),livePriceAmount=$('livePriceAmount');
+function toggleLivePriceField(){
+  const paid=liveAccessType.value==='paid';
+  livePriceField.classList.toggle('hidden',!paid);
+  livePriceAmount.required=paid;
+  if(!paid)livePriceAmount.value='';
+}
+liveAccessType.addEventListener('change',toggleLivePriceField);
+toggleLivePriceField();
 $('createForm').addEventListener('submit',async ev=>{
-  ev.preventDefault();const form=ev.currentTarget;const v=Object.fromEntries(new FormData(form).entries());
-  v.capacity=v.capacity?Number(v.capacity):null;v.publish=v.publish==='true';v.recording_enabled=false;v.timezone='Africa/Brazzaville';
-  message('createMsg','Création en cours…');
-  try{await call('create-event',v);message('createMsg','Événement créé.','success');form.reset();tab('mine')}
-  catch(e){message('createMsg',e.message,'error')}
+  ev.preventDefault();
+  const form=ev.currentTarget,btn=form.querySelector('button[type="submit"]');
+  const v=Object.fromEntries(new FormData(form).entries());
+  const starts=new Date(v.starts_at),ends=new Date(v.ends_at);
+  if(!Number.isFinite(starts.getTime())||!Number.isFinite(ends.getTime())||ends<=starts){
+    message('createMsg','La date de fin doit être après la date de début.','error');return;
+  }
+  const price=v.access_type==='paid'?Number(v.price_amount):0;
+  if(v.access_type==='paid'&&(!Number.isInteger(price)||price<200)){
+    message('createMsg','Le prix doit être un montant entier d’au moins 200 FCFA.','error');return;
+  }
+  v.capacity=v.capacity?Number(v.capacity):null;
+  v.publish=v.publish==='true';
+  v.recording_enabled=false;
+  v.timezone='Africa/Brazzaville';
+  v.currency_code=myStoreCurrency||'XAF';
+  v.price_amount=price;
+  btn.disabled=true;
+  btn.textContent='Création en cours…';
+  message('createMsg','Enregistrement de ton événement…');
+  try{
+    const result=await call('create-event',v);
+    if(!result.event)throw Error('Le serveur n’a pas confirmé la création de l’événement.');
+    message('createMsg','Événement créé avec succès !','success');
+    form.reset();toggleLivePriceField();
+    await loadMine();
+    tab('mine');
+  }catch(e){
+    message('createMsg',e.message||'Création impossible. Réessaie.','error');
+  }finally{
+    btn.disabled=false;
+    btn.textContent='Créer l’événement';
+  }
 });
 async function join(e,guestAccessToken=null){
   try{
