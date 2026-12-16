@@ -203,7 +203,7 @@
         <div id="phoneCountryHint" style="font-size:0.72rem; opacity:0.58; margin-top:5px;">Indicatif du Congo-Brazzaville</div>
       </div>
       <div style="margin-bottom:18px;">
-        <label for="custEmail" style="display:block; font-size:0.78rem; opacity:0.7; margin-bottom:6px; font-weight:700;">Adresse e-mail <span style="font-weight:400; opacity:.6;">(facultatif)</span></label>
+        <label for="custEmail" style="display:block; font-size:0.78rem; opacity:0.7; margin-bottom:6px; font-weight:700;">Adresse e-mail <span id="custEmailRequirement" style="font-weight:400; opacity:.6;">(facultatif pour les commandes physiques)</span></label>
         <input type="email" id="custEmail" autocomplete="email" placeholder="exemple@email.com" style="width:100%; padding:13px 14px; border-radius:12px; border:1.5px solid var(--line); font-size:0.95rem; background:#fff;">
         <div style="font-size:0.72rem; opacity:0.58; margin-top:5px;">Pour recevoir les informations de ta commande.</div>
       </div>
@@ -218,12 +218,12 @@
           <input type="text" id="custDistrict" placeholder="Quartier (ex: Bacongo)" onblur="refreshDeliveryQuote()" style="padding:12px 14px; border-radius:10px; border:1.5px solid var(--line); font-size:0.95rem;">
         </div>
       </div>
-      <div id="buyerPaymentFields">
       <div style="margin-bottom:14px;">
         <label for="buyerCountry" style="display:block; font-size:0.78rem; opacity:0.7; margin-bottom:6px; font-weight:600;">Ton pays</label>
         <select id="buyerCountry" onchange="onBuyerCountryChange()" style="width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line); font-size:0.92rem; background:#fff;"></select>
         <div id="countryDetectHint" style="font-size:0.72rem; opacity:0.55; margin-top:5px;">Pays détecté automatiquement — tu peux le modifier.</div>
       </div>
+      <div id="buyerPaymentFields">
       <div style="margin-bottom:18px;">
         <label for="buyerNetwork" style="display:block; font-size:0.78rem; opacity:0.7; margin-bottom:6px; font-weight:600;">Moyen de paiement</label>
         <select id="buyerNetwork" onchange="selectedNetwork=this.value" style="width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--line); font-size:0.92rem; background:#fff;"></select>
@@ -257,6 +257,7 @@
       <h3 id="checkoutSuccessTitle" style="font-size:1.1rem; margin-bottom:8px;">Demande de paiement envoyée !</h3>
       <p id="checkoutSuccessText" style="font-size:0.85rem; opacity:0.65; margin-bottom:18px;">Valide le paiement sur ton téléphone avec ton code secret Mobile Money pour finaliser ta commande. Sans validation de ta part, la commande ne sera pas traitée.</p>
       <a id="digitalDownloadLink" href="#" target="_blank" rel="noopener" class="btn btn-primary" style="display:none; width:100%; margin-bottom:12px;">Télécharger mon produit</a>
+      <a id="liveCommunityLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:none; width:100%; margin-bottom:12px; background:#16A34A;">Rejoindre le groupe de l’événement</a>
       <a href="/suivi.html" style="display:block; margin-bottom:10px; font-size:0.85rem; color:var(--accent); font-weight:600;">Suivre ma commande avec mon numéro →</a>
       <button class="btn btn-primary" style="width:100%;" onclick="closeCheckout()">Fermer</button>
     </div>
@@ -652,6 +653,11 @@
   async function openCheckout(){
     document.getElementById('checkoutOverlay').style.display = 'flex';
     if(!buyerCountryInitialized){ buyerCountryInitialized = true; await detectBuyerCountry(); }
+    else {
+      const countrySelect = document.getElementById('buyerCountry');
+      if(countrySelect) countrySelect.value = buyerCountryCode;
+      updateCheckoutCountryFields();
+    }
     document.getElementById('checkoutForm').style.display = 'block';
     document.getElementById('checkoutSuccess').style.display = 'none';
     document.getElementById('promoFeedback').style.display = 'none';
@@ -669,6 +675,8 @@
     document.getElementById('checkoutSuccessTitle').textContent = 'Demande de paiement envoyée !';
     document.getElementById('checkoutSuccessText').textContent = 'Valide le paiement sur ton téléphone avec ton code secret Mobile Money pour finaliser ta commande. Sans validation de ta part, la commande ne sera pas traitée.';
     document.getElementById('digitalDownloadLink').style.display = 'none';
+    const liveCommunityLink = document.getElementById('liveCommunityLink');
+    if(liveCommunityLink){ liveCommunityLink.style.display = 'none'; liveCommunityLink.removeAttribute('href'); }
 
     try {
       if(isDigital){
@@ -837,6 +845,11 @@
       return;
     }
     const isDigitalOrder = currentProduct && currentProduct.product_type === 'digital';
+    const emailInput = document.getElementById('custEmail');
+    const emailRequirement = document.getElementById('custEmailRequirement');
+    if(emailInput) emailInput.required = !!isDigitalOrder;
+    if(emailRequirement) emailRequirement.textContent = isDigitalOrder ? '(obligatoire pour recevoir ton produit par e-mail)' : '(facultatif pour les commandes physiques)';
+
     if(!isDigitalOrder && (!address || !city || !district)){
       msg.textContent = "L'adresse de livraison complète (adresse, ville, quartier) est obligatoire."; msg.style.display = "block";
       msg.scrollIntoView({behavior:"smooth", block:"center"});
@@ -881,8 +894,37 @@
         if(!liveCheck.ok) throw new Error(liveData.error||'Impossible de vérifier cet accès Live.');
         linkedLiveEvent = liveData.event || null;
       }
-      if(linkedLiveEvent && (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))
-        throw new Error('Pour recevoir ton accès Live, renseigne une adresse e-mail valide.');
+      if((isDigitalOrder || linkedLiveEvent) && (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))
+        throw new Error(isDigitalOrder
+          ? 'Une adresse e-mail valide est nécessaire pour recevoir ton produit numérique.'
+          : 'Pour recevoir ton accès Live, renseigne une adresse e-mail valide.');
+
+      // Événement Live gratuit : inscription directe via la même barrière d'informations,
+      // sans créer de commande de téléchargement ni demander un fichier numérique.
+      if(linkedLiveEvent && linkedLiveEvent.access_type === 'free'){
+        const phoneMeta = BUYER_PHONE_META[buyerCountryCode] || BUYER_PHONE_META.CG;
+        const fullPhone = String(phoneMeta.dial || '').replace(/[^0-9+]/g,'') + String(phone).replace(/\D/g,'');
+        const registrationRes = await fetch(LIVE_API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':LIVE_ANON_KEY},body:JSON.stringify({
+          action:'register-free',event_id:linkedLiveEvent.id,email:email.trim().toLowerCase(),customer_name:name,
+          customer_phone:fullPhone,country_code:buyerCountryCode
+        })});
+        const registrationData = await registrationRes.json().catch(()=>({}));
+        if(!registrationRes.ok) throw new Error(registrationData.error || 'Impossible de confirmer ton inscription à cet événement.');
+        document.getElementById('checkoutForm').style.display='none';
+        document.getElementById('checkoutSuccessIcon').textContent='🎉';
+        document.getElementById('checkoutSuccessTitle').textContent='Félicitations 🥳🎉 ! Votre inscription est confirmée.';
+        document.getElementById('checkoutSuccessText').textContent='Vous venez de réserver votre place pour cet événement EtaChop Live.';
+        const communityLink=document.getElementById('liveCommunityLink');
+        const groupUrl=String(registrationData.community_group_url || linkedLiveEvent.community_group_url || '').trim();
+        if(communityLink && groupUrl && /^https:\/\//i.test(groupUrl)){
+          communityLink.href=groupUrl;
+          communityLink.textContent='Veuillez rejoindre le groupe pour recevoir les annonces et les informations de l’événement';
+          communityLink.style.display='block';
+        } else if(communityLink){communityLink.style.display='none';communityLink.removeAttribute('href');}
+        document.getElementById('checkoutSuccess').style.display='block';
+        if(typeof subscribeToEtaNotifications==='function') subscribeToEtaNotifications('customer',{customerPhone:fullPhone});
+        return;
+      }
 
       // 1. Enregistre d'abord la commande (statut "en attente"), pour avoir un identifiant réel
       const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_order`, {
@@ -908,7 +950,7 @@
       if(!realOrderId) throw new Error("La commande n'a pas pu être créée. Réessaie.");
 
       // L'inscription payante est préparée avant SasPay; le webhook confirmera l'accès après paiement.
-      if(linkedLiveEvent){
+      if(linkedLiveEvent && linkedLiveEvent.access_type === 'paid'){
         const liveRegistrationRes=await fetch(LIVE_API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':LIVE_ANON_KEY},body:JSON.stringify({action:'register-paid',event_id:linkedLiveEvent.id,order_id:realOrderId,email:email.trim().toLowerCase(),customer_name:name})});
         const liveRegistrationData=await liveRegistrationRes.json().catch(()=>({}));
         if(!liveRegistrationRes.ok)throw new Error(liveRegistrationData.error||'Impossible de préparer ton inscription à cet événement.');
@@ -938,12 +980,28 @@
           method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
           body:JSON.stringify({action:'sale-email',orderId:realOrderId})
         }).catch(()=>{});
+        fetch(`${SUPABASE_URL}/functions/v1/etachop-email-helper`,{
+          method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
+          body:JSON.stringify({action:'buyer-email',orderId:realOrderId})
+        }).catch(error=>console.warn('E-mail du produit au client non envoyé :',error));
         document.getElementById('checkoutForm').style.display = 'none';
         document.getElementById('checkoutSuccessIcon').textContent = '✅';
-        document.getElementById('checkoutSuccessTitle').textContent = 'Félicitations ! Ton produit est prêt 🎉';
-        document.getElementById('checkoutSuccessText').textContent = 'Félicitations ! Ta commande gratuite est confirmée. Le téléchargement de ton fichier vient de démarrer.';
         const successDownloadLink = document.getElementById('digitalDownloadLink');
         successDownloadLink.style.display = 'none';
+        const communityLink = document.getElementById('liveCommunityLink');
+        if(linkedLiveEvent){
+          document.getElementById('checkoutSuccessTitle').textContent = 'Félicitations 🥳🎉 ! Votre inscription est confirmée.';
+          document.getElementById('checkoutSuccessText').textContent = 'Vous venez de réserver votre place pour cet événement EtaChop Live.';
+          const groupUrl = String(linkedLiveEvent.community_group_url || '').trim();
+          if(communityLink && groupUrl && /^https:\/\//i.test(groupUrl)){
+            communityLink.href = groupUrl;
+            communityLink.textContent = 'Veuillez rejoindre le groupe pour recevoir les annonces et les informations de l’événement';
+            communityLink.style.display = 'block';
+          }
+        } else {
+          document.getElementById('checkoutSuccessTitle').textContent = 'Félicitations ! Ton produit est prêt 🎉';
+          document.getElementById('checkoutSuccessText').textContent = 'Félicitations ! Ta commande gratuite est confirmée. Le téléchargement de ton fichier vient de démarrer.';
+        }
         document.getElementById('checkoutSuccess').style.display = 'block';
         if(typeof subscribeToEtaNotifications === 'function'){
           subscribeToEtaNotifications('customer', {customerPhone:phone});
@@ -1042,7 +1100,9 @@
       if(!events.length){section.style.display='none';return;}
       const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       grid.innerHTML=events.map(e=>{
-        const registerUrl=e.access_type==='paid'&&e.product_id
+        // Tous les événements liés à un produit passent par le checkout EtaChop,
+        // comme les produits numériques (coordonnées, pays, téléphone et e-mail).
+        const registerUrl=e.product_id
           ? `${location.origin}/store.html?s=${encodeURIComponent(store.slug)}&p=${encodeURIComponent(e.product_id)}`
           : etaLiveUrl(e.id,'register');
         const joinUrl=etaLiveUrl(e.id,'join');
@@ -1054,7 +1114,7 @@
         const now=Date.now(),start=new Date(e.starts_at).getTime(),end=new Date(e.ends_at).getTime();
         const canJoin=now>=start&&now<=end;
         const description=esc(e.description||'Découvre le programme et réserve ta place pour cet événement EtaChop Live.');
-        return `<article class="eta-live-card">${cover}<div class="eta-live-card-body"><h3>${esc(e.title||'Événement')}</h3><div class="eta-live-meta">${etaLiveDate(e.starts_at)} · ${e.audience_mode==='webinar'?'Webinaire':'Interactif'}</div><div class="eta-live-description">${description}</div><div class="eta-live-price">${price}</div><div class="eta-live-actions"><a class="eta-live-register" href="${registerUrl}">${registerLabel}</a>${canJoin?`<a class="eta-live-join" href="${joinUrl}">Rejoindre</a>`:''}</div></div></article>`;
+        return `<article class="eta-live-card">${cover}<div class="eta-live-card-body"><h3>${esc(e.title||'Événement')}</h3><div class="eta-live-meta">${etaLiveDate(e.starts_at)} · ${e.audience_mode==='webinar'?'Webinaire':'Interactif'}</div><div class="eta-live-price">${price}</div><div class="eta-live-actions"><a class="eta-live-register" href="${registerUrl}">${registerLabel}</a>${canJoin?`<a class="eta-live-join" href="${joinUrl}">Rejoindre</a>`:''}</div><div class="eta-live-description">${description}</div></div></article>`;
       }).join('');
       section.style.display='block';
     }catch(err){console.warn('EtaChop Live storefront:',err.message);section.style.display='none';}
@@ -1104,7 +1164,6 @@
       headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` },
     });
     const products = await prodRes.json();
-    await loadStoreLiveEvents(store);
     // Prépare la devise locale avant le rendu des prix de la boutique.
     if(!buyerCountryInitialized){ buyerCountryInitialized = true; await detectBuyerCountry(); }
 
@@ -1113,12 +1172,17 @@
       selectedProduct = products.find(x => etaProductSlug(x, products) === pathProductSlug);
     }
     if(selectedProduct){
+      // Une URL de produit doit afficher uniquement ce produit, jamais les cartes Live de la boutique.
+      const liveSection = document.getElementById('liveEventsSection');
+      if(liveSection) liveSection.style.display = 'none';
       currentProduct = selectedProduct;
       logPageview(store.id, selectedProduct.id);
       showProduct(selectedProduct);
       loadReviews();
       return;
     }
+    // Les événements Live sont affichés uniquement sur la page principale de la boutique.
+    await loadStoreLiveEvents(store);
     logPageview(store.id, null);
     showGrid(products.filter(p=>!liveEventProductIds.has(p.id)));
     loadReviews();
