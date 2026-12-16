@@ -1520,6 +1520,11 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
         <div class="field"><label for="liveEventCapacity">Nombre de places (facultatif)</label><input id="liveEventCapacity" name="capacity" type="number" min="1" placeholder="Illimité"></div>
         <div class="field"><label for="liveEventVisibility">Visibilité</label><select id="liveEventVisibility" name="visibility"><option value="public">Public</option><option value="unlisted">Non répertorié</option><option value="private">Privé</option></select></div>
       </div>
+      <div class="field">
+        <label for="liveEventGroupUrl">Lien du groupe communautaire (facultatif)</label>
+        <input id="liveEventGroupUrl" name="community_group_url" type="url" placeholder="https://chat.whatsapp.com/...">
+        <small style="display:block;color:#7b8582;margin-top:5px;font-size:11px;">WhatsApp, Telegram, Discord ou autre lien HTTPS. Il sera communiqué uniquement aux participants dont l'inscription est confirmée.</small>
+      </div>
       <div class="field"><label for="liveEventPublish">Publication</label><select id="liveEventPublish" name="publish"><option value="true">Publier maintenant</option><option value="false">Enregistrer en brouillon</option></select></div>
       <div id="liveEventCreateMessage" class="form-msg" role="status" style="margin:10px 0;"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1705,7 +1710,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
       const response=await fetch(SUPABASE_URL+'/functions/v1/live-api',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({
         action:'create-event',title:values.title.trim(),description:values.description.trim(),event_type:values.event_type,audience_mode:values.audience_mode,
         starts_at:values.starts_at,ends_at:values.ends_at,access_type:values.access_type,price_amount:price,currency_code:currentStore.currency_code||'XAF',
-        capacity:values.capacity?Number(values.capacity):null,visibility:values.visibility,publish:values.publish==='true',timezone:'Africa/Brazzaville',recording_enabled:false,cover_url:coverUrl
+        capacity:values.capacity?Number(values.capacity):null,visibility:values.visibility,publish:values.publish==='true',timezone:'Africa/Brazzaville',recording_enabled:false,cover_url:coverUrl,community_group_url:(values.community_group_url||'').trim()
       })});
       const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Impossible de créer cet événement (HTTP '+response.status+').');
       setMsg('Événement créé avec succès. Tu peux le retrouver dans EtaChop Live.',false);

@@ -39,6 +39,16 @@ button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:
 .slideControls{display:flex;gap:8px;align-items:center;justify-content:center;padding:9px;flex-wrap:wrap}.slideControls button{background:#26363e;color:white}.slideControls span{font-size:12px;color:#dce5e0}
 #slideCanvas{display:block;max-width:100%;max-height:72vh;object-fit:contain;background:#fff}
 @media(max-width:760px){main{margin:12px auto}.hero{padding:21px;display:block}.hero button{margin-top:16px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{padding:12px 15px}.tabs{overflow:auto}.tabs button{white-space:nowrap}.conferenceLayout{grid-template-columns:1fr}.videos{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}.stage{min-height:220px}.stage video#screenStage{max-height:58vh}#slideCanvas{max-height:58vh}.pip{width:clamp(76px,24vw,112px);right:10px;bottom:10px}}
+
+/* EtaChop Live — interface sobre et professionnelle */
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18211e;background:#f7f8f7;--red:#e63946;--line:#e8ecea}
+body{background:#f7f8f7;color:#18211e}.top{background:rgba(255,255,255,.97);border-bottom:1px solid #e8ecea;padding:13px max(18px,calc((100% - 1120px)/2))}.brand{font-size:18px;letter-spacing:-.4px;color:#202824}.brand b{color:#e63946}
+main{max-width:1120px;margin:30px auto;padding:0 20px 56px}.hero{background:#fff;color:#18211e;border:1px solid #e8ecea;border-radius:18px;padding:30px;box-shadow:0 8px 24px rgba(20,30,25,.035)}.hero h1{font-size:clamp(25px,3.5vw,34px);font-weight:750;letter-spacing:-1px;color:#17211d}.hero p{color:#68736e;max-width:640px;font-size:14px;line-height:1.7}
+.tabs{gap:6px;margin:22px 0 18px;border-bottom:1px solid #e7ece9;padding-bottom:10px}.tabs button{border:1px solid transparent;background:transparent;color:#75807a;border-radius:9px;padding:10px 15px;font-size:13px}.tabs button.active{background:#fff0f1;border-color:#f4dadd;color:#b82c38}
+.grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}.card{padding:0;border:1px solid #e6ebe8;border-radius:15px;overflow:hidden;box-shadow:0 3px 12px rgba(20,30,25,.035);transition:box-shadow .18s,border-color .18s}.card:hover{box-shadow:0 9px 25px rgba(20,30,25,.08);border-color:#d9e1dc}
+.card .event-cover{width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:0;margin:0}.card h3{font-size:16px;line-height:1.35;letter-spacing:-.25px;color:#202824}.card .pill,.card h3,.card .meta,.card .event-description,.card .actions{margin-left:17px;margin-right:17px}.card .pill{margin-top:16px;background:#f2f4f3;color:#53615a;border-radius:5px;padding:5px 8px;letter-spacing:.3px}.card h3{margin-top:0;margin-bottom:7px}.event-description{font-size:13px;line-height:1.65;color:#65716b;margin-top:9px;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.card .meta[style]{margin-left:17px;margin-right:17px}
+.actions{padding-bottom:17px}.actions button{flex:1;min-height:42px;font-size:12px;border-radius:9px}.primary{background:#e63946;color:#fff}.primary:hover{background:#c92f3b}.soft{background:#fff;color:#3f4b45;border:1px solid #e2e8e4}.notice{background:#fff;border:1px solid #e8ecea;border-left:3px solid #e63946;border-radius:10px;color:#66716c}.empty{background:#fff;border:1px dashed #dce3df;border-radius:13px;color:#7a8580}.accessDialog{border:1px solid #e8ecea;border-radius:16px;box-shadow:0 24px 70px rgba(15,25,20,.18)}.room{background:#151d1a;border-radius:15px}
+@media(max-width:760px){main{margin:16px auto;padding:0 14px 40px}.hero{padding:21px;border-radius:14px}.grid{grid-template-columns:1fr;gap:13px}.card .event-cover{aspect-ratio:16/9}.tabs button{padding:9px 11px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -61,7 +71,7 @@ button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:
   <section class="section" id="create">
     <div class="card">
       <h2>Créer un événement</h2>
-      <p class="meta">Cette première interface permet de créer des événements gratuits. Le paiement des événements payants doit être relié au checkout EtaChop avant activation.</p>
+      <p class="meta">Crée des événements gratuits ou payants. Les inscriptions et les paiements passent par le checkout sécurisé EtaChop.</p>
       <form id="createForm">
         <div class="formgrid">
           <div class="field full"><label>Titre</label><input name="title" required minlength="3" maxlength="180" placeholder="Ex. Formation pratique : vendre en ligne"></div>
@@ -70,7 +80,7 @@ button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:
           <div class="field"><label>Format</label><select name="audience_mode"><option value="interactive">Salle interactive</option><option value="webinar">Webinaire</option></select></div>
           <div class="field"><label>Début</label><input name="starts_at" type="datetime-local" required></div>
           <div class="field"><label>Fin</label><input name="ends_at" type="datetime-local" required></div>
-          <div class="field"><label>Accès</label><select name="access_type"><option value="free">Gratuit</option><option value="paid" disabled>Payant — bientôt disponible</option></select></div>
+          <div class="field"><label>Accès</label><select name="access_type"><option value="free">Gratuit</option><option value="paid">Payant</option></select></div>
           <div class="field"><label>Capacité (optionnel)</label><input name="capacity" type="number" min="1" placeholder="Non définie"></div>
           <div class="field"><label>Visibilité</label><select name="visibility"><option value="public">Public</option><option value="unlisted">Non répertorié</option><option value="private">Privé</option></select></div>
           <div class="field"><label>Publication</label><select name="publish"><option value="true">Publier maintenant</option><option value="false">Brouillon</option></select></div>
@@ -148,7 +158,7 @@ function date(v){return new Date(v).toLocaleString('fr-FR',{dateStyle:'medium',t
 let myStoreSlug='';
 function invitationUrl(e,mode='register'){
   // Le lien d'inscription payant passe par la fiche produit EtaChop et son checkout habituel.
-  if(mode==='register' && e.access_type==='paid' && e.product_id && myStoreSlug){
+  if(mode==='register' && e.product_id && myStoreSlug){
     const u=new URL('/store.html',location.origin);
     u.searchParams.set('s',myStoreSlug);u.searchParams.set('p',e.product_id);
     return u.toString();
@@ -189,10 +199,10 @@ function eventCard(e,owner){
    const reg=document.createElement('button');reg.className='soft';reg.textContent='Copier le lien d’inscription';reg.onclick=()=>copyInvitation(e,'register');a.appendChild(reg);
    const jl=document.createElement('button');jl.className='soft';jl.textContent='Copier le lien pour rejoindre';jl.onclick=()=>copyInvitation(e,'join');a.appendChild(jl);
  }else{
-   const reg=document.createElement('button');reg.className='primary';reg.textContent=e.access_type==='paid'?'S’inscrire / Acheter':'S’inscrire gratuitement';reg.onclick=()=>e.access_type==='paid'?buyLiveAccess(e):openRegisterModal(e);a.appendChild(reg);
+   const reg=document.createElement('button');reg.className='primary';reg.textContent=e.access_type==='paid'?'S’inscrire / Acheter':'S’inscrire';reg.onclick=()=>buyLiveAccess(e);a.appendChild(reg);
    if(isLive){const join=document.createElement('button');join.className='soft';join.textContent='Rejoindre';join.onclick=()=>openAccessModal(e);a.appendChild(join)}
  }
- d.append(pill,h,m,desc,price,a);return d;
+ d.append(pill,h,m,price,a,desc);return d;
 }
 function joinRoomForEvent(e){if(Date.now()<new Date(e.starts_at).getTime()||Date.now()>new Date(e.ends_at).getTime()){message('globalMsg','Le bouton Rejoindre sera disponible uniquement pendant l’événement.','error');return}join(e)}
 
@@ -223,7 +233,7 @@ async function loadPublic(){
         const guest=new URLSearchParams(location.search).get('guest_access_token');
         const mode=new URLSearchParams(location.search).get('mode')||'register';
         if(guest)join(event,guest);
-        else if(mode==='register' && event.access_type==='paid')buyLiveAccess(event);
+        else if(mode==='register' && event.product_id)buyLiveAccess(event);
         else if(mode==='register')openRegisterModal(event);
         else openAccessModal(event);
       }else message('globalMsg','Cet événement n’est pas disponible ou ton invitation est invalide.','error');
