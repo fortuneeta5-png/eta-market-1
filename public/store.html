@@ -203,9 +203,9 @@
         <div id="phoneCountryHint" style="font-size:0.72rem; opacity:0.58; margin-top:5px;">Indicatif du Congo-Brazzaville</div>
       </div>
       <div style="margin-bottom:18px;">
-        <label for="custEmail" style="display:block; font-size:0.78rem; opacity:0.7; margin-bottom:6px; font-weight:700;">Adresse e-mail <span id="custEmailRequirement" style="font-weight:400; opacity:.6;">(facultatif pour les commandes physiques)</span></label>
+        <label for="custEmail" style="display:block; font-size:0.78rem; opacity:0.7; margin-bottom:6px; font-weight:700;">Adresse e-mail <span id="custEmailRequirement" style="font-weight:400; opacity:.6;">(obligatoire pour recevoir la confirmation de commande)</span></label>
         <input type="email" id="custEmail" autocomplete="email" placeholder="exemple@email.com" style="width:100%; padding:13px 14px; border-radius:12px; border:1.5px solid var(--line); font-size:0.95rem; background:#fff;">
-        <div style="font-size:0.72rem; opacity:0.58; margin-top:5px;">Pour recevoir les informations de ta commande.</div>
+        <div style="font-size:0.72rem; opacity:0.58; margin-top:5px;">Tu recevras la confirmation et les informations de ta commande à cette adresse.</div>
       </div>
       <div id="deliveryAddressBlock" style="border-top:1px solid var(--line); margin:16px 0 14px; padding-top:14px;">
         <div style="font-weight:700; font-size:0.85rem; margin-bottom:10px;">Adresse de livraison</div>
@@ -848,7 +848,7 @@
     const emailInput = document.getElementById('custEmail');
     const emailRequirement = document.getElementById('custEmailRequirement');
     if(emailInput) emailInput.required = !!isDigitalOrder;
-    if(emailRequirement) emailRequirement.textContent = isDigitalOrder ? '(obligatoire pour recevoir ton produit par e-mail)' : '(facultatif pour les commandes physiques)';
+    if(emailRequirement) emailRequirement.textContent = isDigitalOrder ? '(obligatoire pour recevoir ton produit par e-mail)' : '(obligatoire pour recevoir la confirmation de commande)';
 
     if(!isDigitalOrder && (!address || !city || !district)){
       msg.textContent = "L'adresse de livraison complète (adresse, ville, quartier) est obligatoire."; msg.style.display = "block";
@@ -975,15 +975,17 @@
         downloadLink.download=(currentProduct.name||'produit').replace(/[^a-z0-9-_ ]/gi,'').trim()+'.pdf';
         document.body.appendChild(downloadLink);downloadLink.click();downloadLink.remove();
         setTimeout(()=>URL.revokeObjectURL(downloadObjectUrl),60000);
-        // Notification e-mail du vendeur (best effort)
-        fetch(`${SUPABASE_URL}/functions/v1/etachop-email-helper`,{
-          method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
-          body:JSON.stringify({action:'sale-email',orderId:realOrderId})
-        }).catch(()=>{});
-        fetch(`${SUPABASE_URL}/functions/v1/etachop-email-helper`,{
+        // Confirmation acheteur d'abord (confirme la commande gratuite), puis notification vendeur.
+        const buyerMailRes=await fetch(`${SUPABASE_URL}/functions/v1/etachop-email-helper`,{
           method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
           body:JSON.stringify({action:'buyer-email',orderId:realOrderId})
-        }).catch(error=>console.warn('E-mail du produit au client non envoyé :',error));
+        });
+        if(!buyerMailRes.ok) console.warn('E-mail acheteur non envoyé :',await buyerMailRes.text().catch(()=>''));
+        const sellerMailRes=await fetch(`${SUPABASE_URL}/functions/v1/etachop-email-helper`,{
+          method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
+          body:JSON.stringify({action:'sale-email',orderId:realOrderId})
+        });
+        if(!sellerMailRes.ok) console.warn('E-mail vendeur non envoyé :',await sellerMailRes.text().catch(()=>''));
         document.getElementById('checkoutForm').style.display = 'none';
         document.getElementById('checkoutSuccessIcon').textContent = '✅';
         const successDownloadLink = document.getElementById('digitalDownloadLink');

@@ -367,6 +367,8 @@
   body .form-card, body .panel-form{background:#fff;color:#26332e}
   body input, body textarea{color-scheme:light}
 
+  .eta-store-switcher{display:flex;align-items:center;gap:8px;min-width:0}.eta-store-switcher select{max-width:190px;min-width:120px;font-size:11px!important;padding:9px 30px 9px 10px!important;min-height:38px!important}.eta-store-switcher .btn{padding:9px 12px;font-size:10px;white-space:nowrap}
+  @media(max-width:767px){#dashboard .eta-store-switcher{width:100%;order:3}.eta-store-switcher select{flex:1;max-width:none}}
 </style>
 
 <style id="etachop-desktop-refresh">
@@ -949,6 +951,7 @@
     </div>
     <div class="desktop-header-label"><span class="desktop-header-kicker">ESPACE VENDEUR</span><strong>Tableau de bord</strong></div>
     <div class="header-right">
+      <div class="eta-store-switcher"><select id="etaStoreSelect" aria-label="Choisir une boutique" onchange="switchEtaStore(this.value)"></select><button type="button" class="btn btn-ghost" onclick="openCreateAnotherStore()">+ Nouvelle boutique</button></div>
       <button class="visit-store-btn" type="button" onclick="if(currentStore?.slug) window.open('https://'+currentStore.slug+'.etachop.com','_blank','noopener'); else alert('Ta boutique sera disponible après le chargement de ton espace vendeur.');">↗ <span>Visiter ma boutique</span></button>
       <button class="logout-btn" onclick="logout()">Déconnexion</button>
     </div>
@@ -1653,6 +1656,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
 
   let session = JSON.parse(localStorage.getItem('vendoSession') || 'null');
   let currentStore = null;
+  let vendorStores = [];
   let selectedColor = COLORS[0];
   let selectedImageFile = null;
   let selectedProductType = 'physical';
@@ -2162,7 +2166,7 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
       await refreshSession();
 
       const fetchStores = () => etaSupabaseFetch(
-        `${SUPABASE_URL}/rest/v1/dp_stores?vendor_id=eq.${encodeURIComponent(session.user.id)}&select=*&limit=1`,
+        `${SUPABASE_URL}/rest/v1/dp_stores?vendor_id=eq.${encodeURIComponent(session.user.id)}&select=*&order=created_at.asc&limit=100`,
         {
           headers: {
             'apikey': SUPABASE_ANON_KEY,
@@ -2195,10 +2199,13 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
         throw new Error("La réponse du serveur est inattendue. Réessaie dans quelques instants.");
       }
 
+      vendorStores = stores;
       if(stores.length > 0){
-        currentStore = stores[0];
+        const savedStoreId = localStorage.getItem('etaActiveStore:' + session.user.id);
+        currentStore = stores.find(st => st.id === savedStoreId) || stores[0];
         createScreen.style.display = 'none';
         showDashboard();
+        renderEtaStoreSwitcher();
       } else {
         currentStore = null;
         restoreStoreDraft();
@@ -2591,6 +2598,28 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
     });
   }
 
+  function renderEtaStoreSwitcher(){
+    const select=document.getElementById('etaStoreSelect'); if(!select||!currentStore)return;
+    select.innerHTML='';
+    (vendorStores.length?vendorStores:[currentStore]).forEach(st=>{const opt=document.createElement('option');opt.value=st.id;opt.textContent=st.name;opt.selected=st.id===currentStore.id;select.appendChild(opt);});
+  }
+  async function switchEtaStore(storeId){
+    const next=vendorStores.find(st=>st.id===storeId);if(!next||next.id===currentStore?.id)return;
+    currentStore=next;localStorage.setItem('etaActiveStore:'+session.user.id,next.id);
+    showDashboard();renderEtaStoreSwitcher();
+  }
+  function openCreateAnotherStore(){
+    if(!session?.user?.id)return;
+    document.getElementById('storeName').value='';document.getElementById('storeDesc').value='';
+    document.getElementById('createStoreMsg').style.display='none';
+    restoreStoreDraft();renderColorPicker();
+    document.getElementById('dashboard').style.display='none';
+    document.getElementById('authScreen').style.display='none';
+    document.getElementById('createStoreScreen').style.display='flex';
+    const heading=document.querySelector('#createStoreScreen h2');if(heading)heading.textContent='Crée une autre boutique';
+    const sub=document.querySelector('#createStoreScreen .sub');if(sub)sub.textContent='Toutes tes boutiques restent accessibles avec ce même compte.';
+  }
+
   async function createStore(){
     const name = document.getElementById('storeName').value.trim();
     const description = document.getElementById('storeDesc').value.trim();
@@ -2655,9 +2684,14 @@ const result = await response.json();</code><button onclick="copyEtaText('const 
 
       if(!storeRows || !storeRows.length) throw new Error("La boutique n'a pas été renvoyée par le serveur.");
       currentStore = storeRows[0];
+      vendorStores = [...vendorStores.filter(st=>st.id!==currentStore.id), currentStore];
+      localStorage.setItem('etaActiveStore:' + session.user.id, currentStore.id);
       try { localStorage.removeItem(getStoreDraftKey()); } catch(err) {}
       document.getElementById('createStoreScreen').style.display = 'none';
       showDashboard();
+      renderEtaStoreSwitcher();
+      const heading=document.querySelector('#createStoreScreen h2');if(heading)heading.textContent='Crée ta boutique 🎉';
+      const sub=document.querySelector('#createStoreScreen .sub');if(sub)sub.textContent='Ça prend 1 minute. Tu pourras tout modifier plus tard.';
 
       if(profileType === 'longrich'){
         etaNotify("Boutique créée. Ta demande de référencement Longrich est enregistrée en attente de vérification par EtaChop.");
